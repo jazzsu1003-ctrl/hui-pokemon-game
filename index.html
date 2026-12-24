@@ -436,7 +436,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v4'; // v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현) | v3: 27종 전용 일러스트 · 📷 포획 관문 퀴즈 · 🌍 세계 수도 · 🇰🇷 위인 퀴즈
+const APP_VERSION='v5'; // v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1040,12 +1040,12 @@ function renderHome(){
 
 /* ============ 📷 사진기 포획 모드 ============ */
 /* v2: v1(60/110/170) 대비 2.5~2.7배 빠름. tol=판정 여유(px), max=동시 등장 수 */
-const DIFF=[{n:'쉬움',sp:150,max:2,tol:30,legend:4},{n:'보통',sp:280,max:3,tol:16,legend:6},{n:'초고속',sp:460,max:3,tol:8,legend:10}];
+const DIFF=[{n:'쉬움',sp:215,max:2,tol:30,legend:4},{n:'보통',sp:380,max:3,tol:16,legend:6},{n:'초고속',sp:620,max:3,tol:8,legend:10}]; // v5: 이동 속도 1.35~1.43배 상향
 const RAR_SP={일반:1,희귀:1.15,전설:1.35};
-const DASH_CAP=1100;           // 대시 최고 속도(px/s) — 순간이동처럼 보이지 않게 제한
-const DASH_MS=[300,450];       // 대시 지속시간(ms)
-const DASH_MULT=[2,2.5];       // 대시 배속
-const TURN_MS=[800,2000];      // 방향 재선택 간격(ms)
+const DASH_CAP=1500;           // v5: 대시 최고 속도(px/s) — 1100 → 1500
+const DASH_MS=[280,420];       // v5: 대시 지속시간(ms) — 300~450 → 280~420
+const DASH_MULT=[2.2,2.8];     // v5: 대시 배속 — 2~2.5 → 2.2~2.8
+const TURN_MS=[520,1300];      // v5: 방향 재선택 간격(ms) — 800~2000 → 520~1300 (더 자주, 더 빠르게)
 const MOVE_P={reverse:0.28,dash:0.27,pause:0.17}; // 나머지 = 새 방향으로 이동
 const CAM={on:false,mons:[],raf:0,last:0,spawnT:0,busy:false,diff:0,msgT:0};
 function camHud(){
@@ -1094,7 +1094,7 @@ function camTurn(o,W,H){
     aimAt(o,rx(),ry());o.dash=rnd(DASH_MS[0],DASH_MS[1]);o.dashM=DASH_MULT[0]+Math.random()*(DASH_MULT[1]-DASH_MULT[0]);
     o.trailT=0;o.turn=o.dash+rnd(500,1200);o.move='dash';o.el.classList.add('dash');SFX.dash();
   }else if(r<MOVE_P.reverse+MOVE_P.dash+MOVE_P.pause){
-    o.pause=rnd(250,600);o.turn=o.pause+rnd(400,1000);o.move='pause';
+    o.pause=rnd(170,400);o.turn=o.pause+rnd(260,720);o.move='pause';
   }else aimAt(o,rx(),ry());
 }
 function camTrail(o){
@@ -1321,62 +1321,22 @@ function mkOpts(ans,n){ // 숫자 보기: 정답 포함, 중복 없음, 0 이상
   return shuffle([...set]);
 }
 
-/* ============ 🔢 숫자 게임 (산수) — 일반 + 응용(세 수 덧뺄셈·빈칸 채우기·식 크기 비교) ============ */
-const MLV=[{n:'🍎 쉬운 덧셈'},{n:'➕➖ 덧셈·뺄셈'},{n:'⚖️ 크기 비교'},{n:'🔟 두 자리 셈'}];
-const MATH_APPLY_RATE=0.45; // 각 단계에서 응용 문제가 섞여 나올 비율
+/* ============ 🔢 숫자 게임 (산수) — v5: 6살 눈높이 한 자리 수(1~9) 더하기·빼기만 ============ */
+const MLV=[{n:'🍎 한 자리 더하기'},{n:'🍊 한 자리 빼기'},{n:'➕➖ 한 자리 섞어서'}];
 const solvedOf=txt=>ans=>txt.replace('?',ans).replace('□',ans).replace('○',ans);
 function numQ(txt,ans,vis,kind,extra){return Object.assign({cat:'math',kind,txt,ans,opts:mkOpts(ans),vis:vis||'',solved:solvedOf(txt)(ans)},extra||{});}
-/* 세 수 덧뺄셈: 왼쪽부터 계산, 중간·최종 결과 모두 0 이상 */
-function threeQ(aMin,aMax,bMax){
-  for(let g=0;g<500;g++){
-    const a=rnd(aMin,aMax),b=rnd(1,bMax),c=rnd(1,bMax),o1=Math.random()<.5?'+':'−',o2=Math.random()<.5?'+':'−';
-    if(o1==='+'&&o2==='+'&&Math.random()<.6)continue; // 덧뺄셈이 섞인 문제를 더 자주
-    const m=o1==='+'?a+b:a-b;if(m<0)continue;
-    const r=o2==='+'?m+c:m-c;if(r<0)continue;
-    return numQ(`${a} ${o1} ${b} ${o2} ${c} = ?`,r,'🧠 앞에서부터 차례로 계산해요!','three',{mid:m});
-  }
-  return numQ(`${aMax} + 1 − 1 = ?`,aMax,'🧠 앞에서부터 차례로 계산해요!','three',{mid:aMax+1});
-}
-/* 빈칸 채우기: □ + b = s, a + □ = s, a − □ = r, □ − b = r */
-function blankQ(max,addOnly,base){
-  base=base||0;const t=addOnly?rnd(0,1):rnd(0,3);let txt,ans;
-  if(t===0){const a=base+rnd(1,max-1);ans=rnd(1,Math.max(1,max-(a-base)));txt=`${a} + □ = ${a+ans}`;}
-  else if(t===1){ans=base+rnd(1,max-1);const b=rnd(1,Math.max(1,max-(ans-base)));txt=`□ + ${b} = ${ans+b}`;}
-  else if(t===2){const a=base+rnd(2,max);ans=rnd(1,a-base);txt=`${a} − □ = ${a-ans}`;}
-  else{const b=rnd(1,max-1);ans=base+rnd(b,max);txt=`□ − ${b} = ${ans-b}`;}
-  return numQ(txt,ans,'□ 안에 들어갈 수는? 🤔','blank',{blank:true});
-}
-function cmpQ(a,b,txtA,vis,kind){
-  const ans=a>b?'>':a<b?'<':'=',txt=`${txtA} ○ ${b}`;
-  return {cat:'math',kind,txt,ans,opts:['>','=','<'],vis,solved:txt.replace('○',ans)};
-}
+/* v5: 두 자리 수·세 수 계산·빈칸 채우기·크기 비교는 모두 제거.
+ * 더하기: a,b ∈ 1..9 / 빼기: a,b ∈ 1..9 이고 반드시 a >= b (결과 0 이상, 음수 없음) */
 function genQ(lv){
-  const app=Math.random()<MATH_APPLY_RATE;let a,b;
-  if(lv===0){
-    if(app){
-      if(Math.random()<.5) return threeQ(1,5,4);
-      const q=blankQ(10,true),f=pick(['🍎','⭐','🍓','🐟','⚡','🍬']),m=q.txt.match(/(\d+|□) \+ (\d+|□) = (\d+)/);
-      q.vis=(m[1]==='□'?'❓':f.repeat(+m[1]))+' ➕ '+(m[2]==='□'?'❓':f.repeat(+m[2]))+' = '+m[3]+'개';return q;
-    }
-    a=rnd(1,5);b=rnd(1,5);const f=pick(['🍎','⭐','🍓','🐟','⚡','🍬']);
-    return numQ(`${a} + ${b} = ?`,a+b,f.repeat(a)+' ➕ '+f.repeat(b),'pic');
+  const l=lv===1?1:(lv===2?2:0);
+  const f=pick(['🍎','⭐','🍓','🐟','⚡','🍬']);
+  const wantSub=l===1||(l===2&&Math.random()<0.5);
+  if(!wantSub){
+    const a=rnd(1,9),b=rnd(1,9);
+    return numQ(`${a} + ${b} = ?`,a+b,(a+b<=9?f.repeat(a)+' ➕ '+f.repeat(b):''),'add');
   }
-  if(lv===1){
-    if(app) return Math.random()<.5?threeQ(1,9,9):blankQ(9,false);
-    if(Math.random()<.5){a=rnd(1,9);b=rnd(1,9);return numQ(`${a} + ${b} = ?`,a+b,'','add');}
-    a=rnd(2,9);b=rnd(1,a);return numQ(`${a} − ${b} = ?`,a-b,'','sub');
-  }
-  if(lv===2){
-    if(app){ // 식과 수의 크기 비교: 3 + 4 ○ 8
-      const x=rnd(1,9),y=rnd(1,9),plus=Math.random()<.6||x<y,v=plus?x+y:x-y,c=Math.random()<.25?v:Math.max(0,v+rnd(-3,3));
-      return cmpQ(v,c,`${x} ${plus?'+':'−'} ${y}`,'🧠 먼저 계산하고 크기를 비교해요! (큰 쪽으로 입을 벌려요 🐊)','cmpx');
-    }
-    a=rnd(1,20);b=Math.random()<.2?a:rnd(1,20);
-    return cmpQ(a,b,String(a),'○ 안에 들어갈 기호는? (큰 쪽으로 입을 벌려요 🐊)','cmp');
-  }
-  if(app) return Math.random()<.5?threeQ(10,50,20):blankQ(9,false,rnd(1,4)*10);
-  if(Math.random()<.5){a=rnd(10,60);b=rnd(1,39);return numQ(`${a} + ${b} = ?`,a+b,'','add2');}
-  a=rnd(20,99);b=rnd(1,a-5);return numQ(`${a} − ${b} = ?`,a-b,'','sub2');
+  const a=rnd(1,9),b=rnd(1,a); // a>=b → 결과 0~8, 음수 없음
+  return numQ(`${a} − ${b} = ?`,a-b,'','sub');
 }
 
 /* ============ 🔤 한글 단어 맞추기 ============ */
@@ -1464,75 +1424,98 @@ function genHanja(){
   return Object.assign(base,{kind:'pair',prompt:'한자와 뜻·소리가 바르게 짝지어진 것은? 🤝',txt:'🤝 짝 맞추기',ans:right,opts:shuffle(opts),qcls:'sm',ocls:'pair hjf'});
 }
 
-/* ============ 🌍 세계 수도 (v3) — hint는 "○○ 나라의 수도는?" 앞에 붙는 꾸밈말 ============ */
+/* ============ 🌍 세계 수도송 (v5) — 주니토니 「세계 수도송」 가사에 나오는 나라·수도만 ============ */
+/* lyric = 실제 가사 구절 그대로 (출처: 주니토니 세계수도송 1·2·3 가사) */
 const CAPITALS=[
- {country:'대한민국',capital:'서울',flag:'🇰🇷',cont:'아시아',hint:'우리가 사는'},
- {country:'일본',capital:'도쿄',flag:'🇯🇵',cont:'아시아',hint:'후지산이 있는'},
- {country:'중국',capital:'베이징',flag:'🇨🇳',cont:'아시아',hint:'만리장성이 있는'},
- {country:'인도',capital:'뉴델리',flag:'🇮🇳',cont:'아시아',hint:'하얀 궁전 타지마할이 있는'},
- {country:'태국',capital:'방콕',flag:'🇹🇭',cont:'아시아',hint:'코끼리와 황금 사원으로 유명한'},
- {country:'베트남',capital:'하노이',flag:'🇻🇳',cont:'아시아',hint:'쌀국수와 하롱베이로 유명한'},
- {country:'필리핀',capital:'마닐라',flag:'🇵🇭',cont:'아시아',hint:'7천 개가 넘는 섬으로 이루어진'},
- {country:'인도네시아',capital:'자카르타',flag:'🇮🇩',cont:'아시아',hint:'발리 섬이 있는'},
- {country:'튀르키예(터키)',capital:'앙카라',flag:'🇹🇷',cont:'아시아',hint:'케밥과 열기구 여행으로 유명한'},
- {country:'러시아',capital:'모스크바',flag:'🇷🇺',cont:'유럽',hint:'세계에서 땅이 가장 넓은'},
- {country:'프랑스',capital:'파리',flag:'🇫🇷',cont:'유럽',hint:'에펠탑이 있는'},
- {country:'영국',capital:'런던',flag:'🇬🇧',cont:'유럽',hint:'빅벤 시계탑이 있는'},
- {country:'독일',capital:'베를린',flag:'🇩🇪',cont:'유럽',hint:'소시지와 자동차로 유명한'},
- {country:'이탈리아',capital:'로마',flag:'🇮🇹',cont:'유럽',hint:'피자와 피사의 사탑으로 유명한'},
- {country:'스페인',capital:'마드리드',flag:'🇪🇸',cont:'유럽',hint:'플라멩코 춤으로 유명한'},
- {country:'네덜란드',capital:'암스테르담',flag:'🇳🇱',cont:'유럽',hint:'풍차와 튤립으로 유명한'},
- {country:'스위스',capital:'베른',flag:'🇨🇭',cont:'유럽',hint:'알프스산과 초콜릿으로 유명한'},
- {country:'그리스',capital:'아테네',flag:'🇬🇷',cont:'유럽',hint:'올림픽이 처음 시작된'},
- {country:'스웨덴',capital:'스톡홀름',flag:'🇸🇪',cont:'유럽',hint:'노벨상 시상식이 열리는'},
- {country:'포르투갈',capital:'리스본',flag:'🇵🇹',cont:'유럽',hint:'에그타르트가 유명한'},
- {country:'폴란드',capital:'바르샤바',flag:'🇵🇱',cont:'유럽',hint:'피아노 음악가 쇼팽이 태어난'},
- {country:'핀란드',capital:'헬싱키',flag:'🇫🇮',cont:'유럽',hint:'산타 마을과 사우나로 유명한'},
- {country:'미국',capital:'워싱턴 D.C.',flag:'🇺🇸',cont:'아메리카',hint:'자유의 여신상이 있는'},
- {country:'캐나다',capital:'오타와',flag:'🇨🇦',cont:'아메리카',hint:'국기에 빨간 단풍잎이 있는'},
- {country:'멕시코',capital:'멕시코시티',flag:'🇲🇽',cont:'아메리카',hint:'타코와 커다란 솜브레로 모자로 유명한'},
- {country:'브라질',capital:'브라질리아',flag:'🇧🇷',cont:'아메리카',hint:'아마존 밀림과 삼바 축제로 유명한'},
- {country:'아르헨티나',capital:'부에노스아이레스',flag:'🇦🇷',cont:'아메리카',hint:'탱고 춤이 시작된'},
- {country:'이집트',capital:'카이로',flag:'🇪🇬',cont:'아프리카',hint:'피라미드와 스핑크스가 있는'},
- {country:'케냐',capital:'나이로비',flag:'🇰🇪',cont:'아프리카',hint:'사파리에서 사자와 기린을 볼 수 있는'},
- {country:'호주',capital:'캔버라',flag:'🇦🇺',cont:'오세아니아',hint:'캥거루와 코알라가 사는'},
- {country:'뉴질랜드',capital:'웰링턴',flag:'🇳🇿',cont:'오세아니아',hint:'날지 못하는 새 키위가 사는'}
+ {country:'한국',capital:'서울',flag:'🇰🇷',cont:'아시아',lyric:'한국, 서울'},
+ {country:'중국',capital:'베이징',flag:'🇨🇳',cont:'아시아',lyric:'중국, 베이징'},
+ {country:'일본',capital:'도쿄',flag:'🇯🇵',cont:'아시아',lyric:'일본, 도쿄'},
+ {country:'태국',capital:'방콕',flag:'🇹🇭',cont:'아시아',lyric:'태국, 방콕'},
+ {country:'네팔',capital:'카트만두',flag:'🇳🇵',cont:'아시아',lyric:'네팔, 카트만두'},
+ {country:'인도',capital:'뉴델리',flag:'🇮🇳',cont:'아시아',lyric:'인도는 뉴델리'},
+ {country:'미얀마',capital:'네피도',flag:'🇲🇲',cont:'아시아',lyric:'미얀마는 네피도'},
+ {country:'베트남',capital:'하노이',flag:'🇻🇳',cont:'아시아',lyric:'베트남, 하노이'},
+ {country:'필리핀',capital:'마닐라',flag:'🇵🇭',cont:'아시아',lyric:'필리핀, 마닐라'},
+ {country:'인도네시아',capital:'자카르타',flag:'🇮🇩',cont:'아시아',lyric:'인도네시아, 자카르타'},
+ {country:'프랑스',capital:'파리',flag:'🇫🇷',cont:'유럽',lyric:'프랑스, 파리'},
+ {country:'독일',capital:'베를린',flag:'🇩🇪',cont:'유럽',lyric:'독일, 베를린'},
+ {country:'이탈리아',capital:'로마',flag:'🇮🇹',cont:'유럽',lyric:'이탈리아, 로마'},
+ {country:'스위스',capital:'베른',flag:'🇨🇭',cont:'유럽',lyric:'스위스, 베른'},
+ {country:'영국',capital:'런던',flag:'🇬🇧',cont:'유럽',lyric:'영국, 런던'},
+ {country:'스페인',capital:'마드리드',flag:'🇪🇸',cont:'유럽',lyric:'스페인, 마드리드'},
+ {country:'그리스',capital:'아테네',flag:'🇬🇷',cont:'유럽',lyric:'그리스, 아테네'},
+ {country:'체코',capital:'프라하',flag:'🇨🇿',cont:'유럽',lyric:'체코는 프라하'},
+ {country:'네덜란드',capital:'암스테르담',flag:'🇳🇱',cont:'유럽',lyric:'네덜란드, 암스테르담'},
+ {country:'러시아',capital:'모스크바',flag:'🇷🇺',cont:'유럽',lyric:'러시아, 모스크바'},
+ {country:'핀란드',capital:'헬싱키',flag:'🇫🇮',cont:'유럽',lyric:'핀란드, 헬싱키'},
+ {country:'스웨덴',capital:'스톡홀름',flag:'🇸🇪',cont:'유럽',lyric:'스웨덴, 스톡홀름'},
+ {country:'포르투갈',capital:'리스본',flag:'🇵🇹',cont:'유럽',lyric:'포르투갈, 리스본'},
+ {country:'폴란드',capital:'바르샤바',flag:'🇵🇱',cont:'유럽',lyric:'폴란드, 바르샤바'},
+ {country:'튀르키예',capital:'앙카라',flag:'🇹🇷',cont:'유럽',lyric:'튀르키예, 앙카라'},
+ {country:'캐나다',capital:'오타와',flag:'🇨🇦',cont:'아메리카',lyric:'캐나다는 오타와'},
+ {country:'쿠바',capital:'아바나',flag:'🇨🇺',cont:'아메리카',lyric:'쿠바는 아바나'},
+ {country:'미국',capital:'워싱턴 D.C.',flag:'🇺🇸',cont:'아메리카',lyric:'미국, 워싱턴 D.C.'},
+ {country:'멕시코',capital:'멕시코시티',flag:'🇲🇽',cont:'아메리카',lyric:'멕시코, 멕시코시티'},
+ {country:'브라질',capital:'브라질리아',flag:'🇧🇷',cont:'아메리카',lyric:'브라질, 브라질리아'},
+ {country:'칠레',capital:'산티아고',flag:'🇨🇱',cont:'아메리카',lyric:'칠레는 산티아고'},
+ {country:'우루과이',capital:'몬테비데오',flag:'🇺🇾',cont:'아메리카',lyric:'우루과이, 몬테비데오'},
+ {country:'페루',capital:'리마',flag:'🇵🇪',cont:'아메리카',lyric:'페루는 리마'},
+ {country:'아르헨티나',capital:'부에노스 아이레스',flag:'🇦🇷',cont:'아메리카',lyric:'아르헨티나, 부에노스 아이레스'},
+ {country:'우간다',capital:'캄팔라',flag:'🇺🇬',cont:'아프리카',lyric:'우간다, 캄팔라'},
+ {country:'가나',capital:'아크라',flag:'🇬🇭',cont:'아프리카',lyric:'가나, 아크라'},
+ {country:'세네갈',capital:'다카르',flag:'🇸🇳',cont:'아프리카',lyric:'세네갈, 다카르'},
+ {country:'모로코',capital:'라바트',flag:'🇲🇦',cont:'아프리카',lyric:'모로코, 라바트'},
+ {country:'나이지리아',capital:'아부자',flag:'🇳🇬',cont:'아프리카',lyric:'나이지리아, 아부자'},
+ {country:'케냐',capital:'나이로비',flag:'🇰🇪',cont:'아프리카',lyric:'케냐, 나이로비'},
+ {country:'이집트',capital:'카이로',flag:'🇪🇬',cont:'아프리카',lyric:'이집트, 카이로'},
+ {country:'호주',capital:'캔버라',flag:'🇦🇺',cont:'오세아니아',lyric:'호주는 캔버라'},
+ {country:'뉴질랜드',capital:'웰링턴',flag:'🇳🇿',cont:'오세아니아',lyric:'뉴질랜드, 웰링턴'}
 ];
 
-/* ============ 🇰🇷 한국을 빛낸 위인들 (v3) — fact는 6살 눈높이 한 문장 ============ */
+/* ============ 🇰🇷 한국을 빛낸 100명의 위인들 (v5) — 동요 「한국을 빛낸 100명의 위인들」 가사에 나오는 위인만 ============ */
+/* lyric = 실제 가사 구절 그대로 (작사·작곡 박문영). fact는 6살 눈높이 한 문장 */
 const FIGURES=[
- {name:'단군왕검',era:'고조선',emoji:'🏔️',fact:'우리 민족 첫 나라 고조선을 세웠어요',hint:'곰이 쑥과 마늘을 먹고 사람이 된 이야기에 나와요'},
- {name:'주몽',era:'고구려',emoji:'🏹',fact:'고구려를 세운 첫 임금이에요',hint:'이름이 "활을 잘 쏘는 사람"이라는 뜻이에요'},
- {name:'온조',era:'백제',emoji:'🏯',fact:'백제를 세운 첫 임금이에요',hint:'주몽의 아들로, 남쪽으로 내려가 새 나라를 세웠어요'},
- {name:'박혁거세',era:'신라',emoji:'🥚',fact:'신라를 세운 첫 임금이에요',hint:'커다란 알에서 태어났다는 이야기가 있어요'},
- {name:'광개토대왕',era:'고구려',emoji:'🐎',fact:'고구려의 땅을 아주 넓게 넓혔어요',hint:'중국 땅에 있는 아주 큰 비석에 이 왕의 이야기가 새겨져 있어요'},
- {name:'을지문덕',era:'고구려',emoji:'🌊',fact:'살수대첩에서 수나라 대군을 물리쳤어요',hint:'살수(강)에서 크게 이긴 고구려 장군이에요'},
- {name:'계백',era:'백제',emoji:'🛡️',fact:'황산벌에서 5천 결사대를 이끌고 끝까지 싸웠어요',hint:'백제를 지키려 한 마지막 장군이에요'},
- {name:'김유신',era:'신라',emoji:'🗡️',fact:'신라가 삼국을 통일하는 데 큰 힘이 되었어요',hint:'화랑 출신의 신라 장군이에요'},
- {name:'원효',era:'신라',emoji:'💧',fact:'해골물을 마시고 큰 깨달음을 얻은 스님이에요',hint:'어려운 불교를 백성들에게 쉽게 알려 주었어요'},
- {name:'대조영',era:'발해',emoji:'🏰',fact:'고구려 사람들과 함께 발해를 세웠어요',hint:'고구려를 이은 북쪽의 큰 나라를 세웠어요'},
- {name:'장보고',era:'신라',emoji:'⛵',fact:'청해진을 세워 해적을 막고 바다 무역을 했어요',hint:'"바다의 왕"이라고 불려요'},
- {name:'왕건',era:'고려',emoji:'👑',fact:'고려를 세우고 후삼국을 하나로 합쳤어요',hint:'고려의 첫 임금, 태조예요'},
- {name:'서희',era:'고려',emoji:'🗣️',fact:'싸우지 않고 말로 거란을 설득해 땅(강동 6주)을 얻었어요',hint:'말솜씨가 뛰어난 외교관이에요'},
- {name:'강감찬',era:'고려',emoji:'🌟',fact:'귀주대첩에서 거란군을 크게 물리쳤어요',hint:'별이 떨어진 곳(낙성대)에서 태어났다는 이야기가 있어요'},
- {name:'세종대왕',era:'조선',emoji:'📜',fact:'백성을 위해 한글(훈민정음)을 만들었어요',hint:'만 원짜리 지폐에 있는 임금님이에요'},
- {name:'장영실',era:'조선',emoji:'⏰',fact:'물시계 자격루와 해시계를 만든 과학자예요',hint:'세종대왕과 함께 여러 발명품을 만들었어요'},
- {name:'신사임당',era:'조선',emoji:'🎨',fact:'꽃과 풀벌레 그림을 잘 그린 예술가예요',hint:'오만 원짜리 지폐에 있고, 율곡 이이의 어머니예요'},
- {name:'이황',era:'조선',emoji:'📚',fact:'퇴계라는 호를 쓴 조선의 훌륭한 학자예요',hint:'천 원짜리 지폐에 있는 학자예요'},
- {name:'이이',era:'조선',emoji:'📖',fact:'율곡이라는 호를 쓰고 나라를 지킬 군사를 기르자고 했어요',hint:'오천 원짜리 지폐에 있는 학자예요'},
- {name:'이순신',era:'조선',emoji:'🐢',fact:'거북선을 앞세워 바다에서 일본군을 물리쳤어요',hint:'"신에게는 아직 열두 척의 배가 있습니다"라고 말한 장군이에요'},
- {name:'권율',era:'조선',emoji:'🛡️',fact:'행주산성에서 일본군을 크게 물리쳤어요(행주대첩)',hint:'임진왜란 때 산성을 지킨 장군이에요'},
- {name:'허준',era:'조선',emoji:'🌿',fact:'동의보감이라는 의학책을 썼어요',hint:'백성들의 병을 고쳐 준 의사예요'},
- {name:'김홍도',era:'조선',emoji:'🖌️',fact:'서당·씨름 같은 사람들 모습을 그린 화가예요',hint:'단원이라는 호를 쓴 화가예요'},
- {name:'정약용',era:'조선',emoji:'🏗️',fact:'거중기를 만들어 수원 화성을 쌓는 것을 도왔어요',hint:'다산이라는 호를 쓴 학자예요'},
- {name:'김정호',era:'조선',emoji:'🗺️',fact:'대동여지도라는 커다란 지도를 만들었어요',hint:'우리나라 땅을 자세히 그린 지도 박사예요'},
- {name:'김만덕',era:'조선',emoji:'🍚',fact:'제주 사람들이 굶을 때 재산을 나눠 쌀을 사 주었어요',hint:'제주도의 마음 따뜻한 상인이에요'},
- {name:'안중근',era:'근대·독립운동',emoji:'✊',fact:'하얼빈에서 침략의 우두머리 이토 히로부미를 저격했어요',hint:'약손가락이 짧은 손도장으로 유명한 독립운동가예요'},
- {name:'유관순',era:'근대·독립운동',emoji:'🇰🇷',fact:'3·1운동 때 태극기를 들고 대한 독립 만세를 외쳤어요',hint:'이화학당에 다닌 용감한 학생이에요'},
- {name:'안창호',era:'근대·독립운동',emoji:'🌱',fact:'실력을 길러야 독립할 수 있다며 교육 운동을 했어요',hint:'도산이라는 호를 쓴 독립운동가예요'},
- {name:'김구',era:'근대·독립운동',emoji:'🏛️',fact:'대한민국 임시정부를 이끈 독립운동가예요',hint:'백범이라는 호를 쓰고 "내가 원하는 나라"를 꿈꿨어요'},
- {name:'윤봉길',era:'근대·독립운동',emoji:'🎖️',fact:'훙커우(홍커우) 공원에서 의거를 일으켰어요',hint:'물통 모양 폭탄을 던진 독립운동가예요'},
- {name:'방정환',era:'근대·독립운동',emoji:'🎈',fact:'어린이날을 만들었어요',hint:'"어린이"라는 말을 널리 알린 분이에요'}
+ {name:'단군',era:'고조선',emoji:'🏔️',fact:'우리 민족의 첫 나라 고조선을 세웠어요',lyric:'단군 할아버지가 터 잡으시고'},
+ {name:'동명왕',era:'고구려',emoji:'🏹',fact:'고구려를 세운 첫 임금이에요',lyric:'고구려 세운 동명왕'},
+ {name:'온조왕',era:'백제',emoji:'🏯',fact:'백제를 세운 첫 임금이에요',lyric:'백제 온조왕'},
+ {name:'혁거세',era:'신라',emoji:'🥚',fact:'알에서 태어난 신라의 첫 임금이에요',lyric:'알에서 나온 혁거세'},
+ {name:'광개토대왕',era:'고구려',emoji:'🐎',fact:'고구려의 땅을 아주 넓게 넓혔어요',lyric:'만주 벌판 달려라 광개토대왕'},
+ {name:'이사부',era:'신라',emoji:'⛵',fact:'우산국(울릉도·독도)을 정벌한 신라 장군이에요',lyric:'신라 장군 이사부'},
+ {name:'계백',era:'백제',emoji:'🛡️',fact:'황산벌에서 5천 결사대를 이끌고 싸웠어요',lyric:'황산벌의 계백'},
+ {name:'관창',era:'신라',emoji:'🗡️',fact:'황산벌에서 용감하게 싸운 신라의 어린 화랑이에요',lyric:'맞서 싸운 관창'},
+ {name:'김유신',era:'신라',emoji:'🗡️',fact:'신라가 삼국을 통일하는 데 큰 힘이 되었어요',lyric:'말 목 자른 김유신'},
+ {name:'문무왕',era:'신라',emoji:'👑',fact:'삼국통일을 이룬 신라의 임금이에요',lyric:'통일 문무왕'},
+ {name:'원효대사',era:'신라',emoji:'💧',fact:'해골물을 마시고 큰 깨달음을 얻은 스님이에요',lyric:'원효대사 해골물'},
+ {name:'장보고',era:'통일신라',emoji:'⛵',fact:'청해진을 세워 바다 무역을 한 장군이에요',lyric:'바다의 왕자 장보고'},
+ {name:'대조영',era:'발해',emoji:'🏰',fact:'고구려 사람들과 함께 발해를 세웠어요',lyric:'발해 대조영'},
+ {name:'강감찬',era:'고려',emoji:'🌟',fact:'귀주대첩에서 거란군을 크게 물리쳤어요',lyric:'귀주대첩 강감찬'},
+ {name:'서희',era:'고려',emoji:'🗣️',fact:'싸우지 않고 말로 거란을 설득해 땅을 얻었어요',lyric:'서희 거란족'},
+ {name:'최무선',era:'고려',emoji:'🔥',fact:'화포(대포)를 만들어 왜구를 막았어요',lyric:'화포 최무선'},
+ {name:'정몽주',era:'고려',emoji:'🌸',fact:'끝까지 한마음으로 고려를 지킨 충신이에요',lyric:'일편단심 정몽주'},
+ {name:'문익점',era:'고려',emoji:'🌱',fact:'목화씨를 들여와 따뜻한 옷을 지을 수 있게 했어요',lyric:'목화씨는 문익점'},
+ {name:'최영 장군',era:'고려',emoji:'🪙',fact:'"황금을 돌같이 보라"고 한 고려 장군이에요',lyric:'최영 장군의 말씀 받들자'},
+ {name:'황희 정승',era:'조선',emoji:'🎩',fact:'백성의 말을 잘 들어준 조선의 정승이에요',lyric:'황희 정승 맹사성'},
+ {name:'장영실',era:'조선',emoji:'⏰',fact:'물시계 자격루와 해시계를 만든 과학자예요',lyric:'과학 장영실'},
+ {name:'이율곡',era:'조선',emoji:'📖',fact:'십만 양병을 주장한 율곡 이이 선생님이에요',lyric:'십만 양병 이율곡'},
+ {name:'이퇴계',era:'조선',emoji:'📚',fact:'퇴계 이황 선생님, 조선의 큰 학자예요',lyric:'주리 이퇴계'},
+ {name:'신사임당',era:'조선',emoji:'🎨',fact:'꽃과 풀벌레를 잘 그린 조선의 화가예요',lyric:'신사임당 오죽헌'},
+ {name:'곽재우',era:'조선',emoji:'🏹',fact:'임진왜란 때 의병을 이끌고 싸운 장군이에요',lyric:'잘 싸운다 곽재우'},
+ {name:'이순신',era:'조선',emoji:'🐢',fact:'거북선을 앞세워 바다에서 일본군을 물리쳤어요',lyric:'나라 구한 이순신'},
+ {name:'논개',era:'조선',emoji:'🌺',fact:'적 장수를 안고 진주 남강에 뛰어든 의로운 여인이에요',lyric:'몸 바쳐서 논개'},
+ {name:'권율',era:'조선',emoji:'🛡️',fact:'행주산성에서 일본군을 크게 물리쳤어요',lyric:'행주치마 권율'},
+ {name:'홍길동',era:'조선',emoji:'🎭',fact:'양반을 혼내 준 조선의 의적이에요',lyric:'번쩍번쩍 홍길동'},
+ {name:'임꺽정',era:'조선',emoji:'🏹',fact:'백성을 도와준 조선의 의적이에요',lyric:'의적 임꺽정'},
+ {name:'박문수',era:'조선',emoji:'🪶',fact:'백성을 살피러 다닌 조선의 암행어사예요',lyric:'어사 박문수'},
+ {name:'한석봉',era:'조선',emoji:'🖌️',fact:'글씨를 아주 잘 쓴 조선의 명필이에요',lyric:'삼 년 공부 한석봉'},
+ {name:'김홍도',era:'조선',emoji:'🖼️',fact:'단원이라는 호를 쓴 조선의 화가, 사람들 모습을 그렸어요',lyric:'단원 풍속도'},
+ {name:'김정호',era:'조선',emoji:'🗺️',fact:'대동여지도라는 커다란 지도를 만들었어요',lyric:'지도 김정호'},
+ {name:'정약용',era:'조선',emoji:'🏗️',fact:'거중기를 만들어 수원 화성을 쌓는 것을 도왔어요',lyric:'목민심서 정약용'},
+ {name:'전봉준',era:'조선',emoji:'🌾',fact:'녹두장군, 농민들을 이끌고 동학농민운동을 했어요',lyric:'녹두장군 전봉준'},
+ {name:'안중근',era:'근대·독립운동',emoji:'✊',fact:'하얼빈에서 이토 히로부미를 쏜 독립운동가예요',lyric:'안중근은 애국'},
+ {name:'윤동주',era:'근대·독립운동',emoji:'⭐',fact:'"별 헤는 밤" 시를 쓴 시인이에요',lyric:'별 헤는 밤 윤동주'},
+ {name:'유관순',era:'근대·독립운동',emoji:'🇰🇷',fact:'3·1운동 때 태극기를 들고 만세를 외친 독립운동가예요',lyric:'만세 만세 유관순'},
+ {name:'안창호',era:'근대·독립운동',emoji:'🌱',fact:'실력을 길러야 독립한다며 교육 운동을 한 독립운동가예요',lyric:'도산 안창호'},
+ {name:'방정환',era:'근대·독립운동',emoji:'🎈',fact:'어린이날을 만든 어린이 운동가예요',lyric:'어린이날 방정환'}
 ];
 const FIG_ERAS=[...new Set(FIGURES.map(f=>f.era))];
 const josa=(w,a,b)=>{const c=String(w).charCodeAt(String(w).length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?a:b);}; // 받침 있으면 a(은/이/을), 없으면 b
@@ -1545,24 +1528,31 @@ function pickWrong(list,ans,key,group,n){
   for(const x of order){if(out.length>=(n||3))break;if(used.has(key(x)))continue;used.add(key(x));out.push(x);}
   return out;
 }
+/* v5: 세계 수도송 가사 빈칸 문제 — 가사 안에서만 출제 */
 function genCapital(){
-  const c=pick(CAPITALS),t=rnd(0,2),base={cat:'capital',solved:`${c.flag} ${c.country}의 수도 = ${c.capital}`};
+  const c=pick(CAPITALS);let t=rnd(0,2);
+  // 브라질(브라질리아)·멕시코(멕시코시티)처럼 나라 이름이 수도 안에 들어 있으면 '수도→나라' 빈칸은 답이 보이므로 수도 빈칸으로
+  if(t===1&&c.capital.indexOf(c.country)>=0)t=0;
+  const base={cat:'capital',solved:`🎵 ${c.lyric} → ${c.capital}`};
   const w=pickWrong(CAPITALS,c,x=>x.capital,x=>x.cont);
   if(t===0){const opts=shuffle([c,...w].map(x=>x.capital));
-    return Object.assign(base,{kind:'cap',vis:c.flag,prompt:`${c.country}의 수도는 어디일까? 🏙️`,txt:c.country,ans:c.capital,opts,qcls:'wd',ocls:wcls(opts)});}
+    return Object.assign(base,{kind:'lyricCap',vis:'🎵',prompt:'🎵 세계 수도송 가사! 빈칸에 들어갈 수도를 골라요',txt:c.lyric.replace(c.capital,'___'),ans:c.capital,opts,qcls:'wd',ocls:wcls(opts)});}
   if(t===1){const opts=shuffle([c,...w].map(x=>`${x.flag} ${x.country}`));
-    return Object.assign(base,{kind:'country',vis:'🏙️',prompt:`${josa(c.capital,'이','가')} 수도인 나라는? 🗺️`,txt:c.capital,ans:`${c.flag} ${c.country}`,opts,qcls:'wd',ocls:'wd long'});}
+    return Object.assign(base,{kind:'lyricCountry',vis:'🎵',prompt:'🎵 세계 수도송 가사! 빈칸에 들어갈 나라를 골라요',txt:c.lyric.replace(c.country,'___'),ans:`${c.flag} ${c.country}`,opts,qcls:'wd',ocls:'wd long'});}
   const opts=shuffle([c,...w].map(x=>x.capital));
-  return Object.assign(base,{kind:'hint',vis:'💡',prompt:'힌트를 보고 수도를 맞혀 봐!',txt:`${c.hint} 나라의 수도는?`,ans:c.capital,opts,qcls:'sent',ocls:wcls(opts)});
+  return Object.assign(base,{kind:'flag',vis:c.flag,prompt:'🎵 세계 수도송에 나오는 이 나라의 수도는?',txt:c.country,ans:c.capital,opts,qcls:'wd',ocls:wcls(opts)});
 }
+/* v5: 한국을 빛낸 100명의 위인들 가사 빈칸 문제 — 가사 안에서만 출제 */
 function genFigure(){
-  const f=pick(FIGURES),t=rnd(0,2),base={cat:'figure',solved:`${f.emoji} ${f.name}: ${f.fact}`};
-  if(t===0){const opts=shuffle([f,...pickWrong(FIGURES,f,x=>x.fact)].map(x=>x.fact));
-    return Object.assign(base,{kind:'fact',vis:f.emoji,prompt:`${josa(f.name,'은','는')} 어떤 일을 했을까? 🤔`,txt:f.name,ans:f.fact,opts,qcls:'wd',ocls:'sent'});}
-  if(t===1){const opts=shuffle([f,...pickWrong(FIGURES,f,x=>x.name,x=>x.era)].map(x=>x.name));
-    return Object.assign(base,{kind:'who',vis:'❓',prompt:`💡 힌트: ${f.hint}`,txt:f.fact,ans:f.name,opts,qcls:'sent',ocls:wcls(opts)});}
+  const f=pick(FIGURES);let t=rnd(0,2);
+  if(t===0&&!f.lyric.includes(f.name))t=1; // '단원 풍속도'처럼 호로만 나오는 위인은 빈칸 대신 '어떤 일' 문제로
+  const base={cat:'figure',solved:`🎵 ${f.lyric} → ${f.name} (${f.era})`};
+  if(t===0){const opts=shuffle([f,...pickWrong(FIGURES,f,x=>x.name,x=>x.era)].map(x=>x.name));
+    return Object.assign(base,{kind:'lyricBlank',vis:'🎵',prompt:'🎵 한국을 빛낸 100명의 위인들! 가사 빈칸에 들어갈 위인은?',txt:f.lyric.replace(f.name,'___'),ans:f.name,opts,qcls:'wd',ocls:wcls(opts)});}
+  if(t===1){const opts=shuffle([f,...pickWrong(FIGURES,f,x=>x.fact)].map(x=>x.fact));
+    return Object.assign(base,{kind:'fact',vis:f.emoji,prompt:`🎵 "${f.lyric}" — ${josa(f.name,'은','는')} 어떤 일을 했을까?`,txt:f.name,ans:f.fact,opts,qcls:'wd',ocls:'sent'});}
   const opts=shuffle([f.era,...shuffle(FIG_ERAS.filter(e=>e!==f.era)).slice(0,3)]);
-  return Object.assign(base,{kind:'era',vis:f.emoji,prompt:`${josa(f.name,'은','는')} 어느 나라(시대) 사람일까? 🏯`,txt:f.name,ans:f.era,opts,qcls:'wd',ocls:wcls(opts),solved:`${f.emoji} ${f.name} = ${f.era} (${f.fact})`});
+  return Object.assign(base,{kind:'era',vis:f.emoji,prompt:`🎵 "${f.lyric}" — ${josa(f.name,'은','는')} 어느 시대 사람일까?`,txt:f.name,ans:f.era,opts,qcls:'wd',ocls:wcls(opts)});
 }
 
 /* 카테고리 공통 출제기 (공부 퀴즈 · 배틀 퀴즈 · 📷 포획 관문이 함께 사용) */
@@ -1622,7 +1612,7 @@ function drawQ(){
 const qClass=q=>q.qcls||(q.txt.length>13?'sm':q.txt.length>9?'md':'');
 const optsClass=q=>'opts'+(q.opts.length===3?' three':'')+(/\bsent\b/.test(q.ocls||'')?' one':'');
 const solvedCls=q=>String(q.solved).length>12?'sent':null; // 풀이가 길면 작은 글씨
-const QBADGE={hanja:'<span class="hbadge hjf">漢 한자 8급</span><br>',capital:'<span class="hbadge" style="background:#2f7fd0">🌍 세계 수도</span><br>',figure:'<span class="hbadge" style="background:#7a4ac0">🇰🇷 한국의 위인</span><br>'};
+const QBADGE={hanja:'<span class="hbadge hjf">漢 한자 8급</span><br>',capital:'<span class="hbadge" style="background:#2f7fd0">🌍 세계 수도송</span><br>',figure:'<span class="hbadge" style="background:#7a4ac0">🇰🇷 한국을 빛낸 위인들</span><br>'};
 function visHTML(q){
   const big=['hangul','capital','figure'].includes(q.cat);
   const v=q.vis?(big?`<span class="vbig">${esc(q.vis)}</span>`:esc(q.vis)):'';
