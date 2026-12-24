@@ -1,7 +1,7 @@
 /* 휘의 포켓몬 사진기 & 배틀 — 서비스워커 (오프라인 + 버전 자동 갱신)
  * ▶ 다음 배포 때는 아래 CACHE 문자열만 바꾸면(예: v4.2) 새 캐시로 자동 교체되고 옛 캐시는 지워진다.
  * ▶ 같은 폴더 상대경로만 사용 (외부 통신 0건). */
-const CACHE = 'hui-pokemon-pwa-v4.1';
+const CACHE = 'hui-pokemon-pwa-v5.0';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
