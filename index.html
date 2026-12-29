@@ -381,6 +381,26 @@ small{font-size:14px;opacity:.85}
 .bgcirc{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:4px solid #ff3b7a;border-radius:50%;pointer-events:none;animation:pop .3s ease}
 .bgx{position:absolute;transform:translate(-50%,-50%);color:#999;font-size:24px;font-weight:900;pointer-events:none}
 .bgai{padding:10px}.bgaimon{width:120px;height:120px;margin:0 auto;animation:bgpulse .6s infinite alternate}
+
+/* v6.4 */
+.swwarn{color:#e0204a!important;animation:swblink .45s infinite alternate}@keyframes swblink{from{opacity:1;transform:scale(1)}to{opacity:.35;transform:scale(1.15)}}
+.fuseb{position:absolute;left:4px;top:4px;background:linear-gradient(90deg,#b07aff,#ff7ad5);color:#fff;font-size:12px;font-weight:900;border-radius:10px;padding:1px 6px}
+.repb~.fuseb{top:24px}
+.fuseb.inl{position:static;display:inline-block;font-size:15px;margin:4px 0}
+.fzgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fzt{border:3px solid #eee;border-radius:16px;background:#fff;padding:6px;font-family:inherit;font-size:16px;cursor:pointer}
+.fzt.on{border-color:#b07aff;box-shadow:0 0 0 3px #e4d2ff}
+.fzimg{width:84px;height:84px;margin:0 auto}.fzimg.sil svg{filter:brightness(0) opacity(.35)}
+.fzt small{display:block}
+.fzmats{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}
+.fzm{position:relative;text-align:center}.fzm.on .fzmi{border-color:#ff7ad5}
+.fzmi{width:100%;aspect-ratio:1;border:3px solid #eee;border-radius:14px;background:#fff;padding:4px;position:relative;cursor:pointer}
+.fzc{position:absolute;right:4px;bottom:2px;font-weight:900;color:#7a4ab0}
+.fzx{margin-top:2px;border:none;border-radius:10px;background:#ff7ad5;color:#fff;font-weight:900;padding:2px 10px;cursor:pointer}
+.fzanim{display:flex;justify-content:center;gap:8px;margin:10px 0}
+.fzspin{width:70px;height:70px;animation:fzspin 1.4s ease-in}@keyframes fzspin{to{transform:rotate(720deg) scale(.2);opacity:.2}}
+.fzpuff{width:60px;height:60px;opacity:.5;filter:grayscale(1)}
+#fuseGo[disabled]{opacity:.45;filter:grayscale(.6)}
 </style>
 </head>
 <body>
@@ -421,6 +441,11 @@ small{font-size:14px;opacity:.85}
    <button id="shoot" class="big shoot" onclick="camShoot()">📸 찰칵! 잡기!</button>
    <div id="swf" class="hidden"><div id="swHud"></div><div id="swMsg"></div></div>
    <button id="swGo" class="big shoot hidden" onclick="swStart()">✨ 휙! 시작!</button>
+  </section>
+
+  <section id="sc-fuse" class="screen">
+   <div class="card center" id="fuseHead"></div>
+   <div id="fuseBox"></div>
   </section>
 
   <section id="sc-dex" class="screen">
@@ -482,7 +507,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v6.3'; // v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6.4'; // v6.4: 휙! 포획 45/35/30초·10초 깜빡임·'시간 종료! 아깝다!' · 🔮 카드 합성(25%) + 합성 전용 디아루가·펄기아·레시라무 | v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -553,9 +578,13 @@ const MONS=[
  {id:'grasshopper',kind:'bug',name:'메뚜기',type:'곤충',color:'#9AD848',belly:'#9AD848',ears:'none',deco:'🦗',skill:'폴짝 뛰기',ult:'초원 점프',fx:'bug',hp:100,atk:16,rar:'일반'},
  {id:'firefly',kind:'bug',name:'반딧불이',type:'곤충',color:'#FFF36A',belly:'#FFF36A',ears:'none',deco:'✨',skill:'반짝 불빛',ult:'밤하늘 등불',fx:'bug',hp:95,atk:15,rar:'일반'},
  {id:'cricket',kind:'bug',name:'귀뚜라미',type:'곤충',color:'#8A5A24',belly:'#8A5A24',ears:'none',deco:'🎵',skill:'귀뚤 노래',ult:'가을 합창',fx:'bug',hp:95,atk:15,rar:'일반'},
- {id:'ant',kind:'bug',name:'개미',type:'곤충',color:'#B03A24',belly:'#B03A24',ears:'none',deco:'🍃',skill:'영차 영차',ult:'개미 행진',fx:'bug',hp:100,atk:16,rar:'일반'}
+ {id:'ant',kind:'bug',name:'개미',type:'곤충',color:'#B03A24',belly:'#B03A24',ears:'none',deco:'🍃',skill:'영차 영차',ult:'개미 행진',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'dialga',fuse:true,name:'디아루가',type:'드래곤',color:'#7D9AD8',belly:'#B8C8E8',ears:'none',deco:'💎',skill:'메탈 반짝',ult:'시간의 포효',fx:'dragon',hp:330,atk:48,rar:'전설',aura:'#7ff0ff'},
+ {id:'palkia',fuse:true,name:'펄기아',type:'드래곤',color:'#F2D6EE',belly:'#FF8AC8',ears:'none',deco:'🌀',skill:'물결 춤',ult:'공간의 노래',fx:'dragon',hp:330,atk:48,rar:'전설',aura:'#ff9ad5'},
+ {id:'reshiram',fuse:true,name:'레시라무',type:'드래곤',color:'#F4F4F8',belly:'#FFB347',ears:'none',deco:'🔥',skill:'불꽃 날개',ult:'하얀 불꽃 하트',fx:'dragon',hp:340,atk:49,rar:'전설',aura:'#ffd08a'}
 ];
 const MON={};MONS.forEach(m=>MON[m.id]=m);
+const CAN_SPAWN=MONS.filter(m=>!m.fuse); // v6.4: 🔮 합성 전용 카드는 사진기·휙!·컴퓨터·미니게임에 안 나옴
 /* v6: 분류 — kind:'bug' = 곤충 친구, 나머지 = 포켓몬 */
 const kindOf=m=>m.kind==='bug'?'bug':'poke';
 const KF=[['all','🌈 전체'],['poke','⚡ 포켓몬'],['bug','🐞 곤충']];
@@ -1264,7 +1293,42 @@ const ART={
  <path data-part="shell" d="M50 52 Q72 52 72 74 Q72 98 50 98 Q28 98 28 74 Q28 52 50 52Z" fill="${F}" ${K.s(o)}/><path d="M50 54 L50 98" stroke="${o}" stroke-width="2"/>
  <g data-part="fuzz" fill="#e8c070" opacity=".75"><ellipse cx="40" cy="66" rx="4" ry="3"/><ellipse cx="60" cy="66" rx="4" ry="3"/><ellipse cx="38" cy="82" rx="3.6" ry="2.6"/><ellipse cx="62" cy="82" rx="3.6" ry="2.6"/></g>${K.hl(38,60,5,3,-25,.4)}
  <ellipse data-part="head" cx="50" cy="46" rx="12" ry="9" fill="#3a2410" ${K.s(o)}/>
- ${K.eye(44,46,2.6,3,'#1a0e06')}${K.eye(56,46,2.6,3,'#1a0e06')}`;}
+ ${K.eye(44,46,2.6,3,'#1a0e06')}${K.eye(56,46,2.6,3,'#1a0e06')}`;},
+ dialga:K=>{const o='#14284a',F=K.f('b');return `<defs>${K.rg('b','#d8e6ff','#7d9ad8','#3e5c9e')}</defs>${K.sh(32)}
+ <path data-part="tail" d="M66 80 Q90 84 98 70 Q92 88 70 90Z" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="30" y="80" width="13" height="18" rx="5" fill="${F}" ${K.s(o,1.8)}/><rect x="57" y="80" width="13" height="18" rx="5" fill="${F}" ${K.s(o,1.8)}/></g>
+ <ellipse data-part="body" cx="50" cy="70" rx="24" ry="20" fill="${F}" ${K.s(o)}/>
+ <g data-part="chest-gem"><path d="M50 58 L58 66 L50 76 L42 66Z" fill="#7ff0ff" ${K.s('#1a6a8a',1.6)}/>${K.hl(48,63,2.5,1.6,0,.9)}</g>
+ <g data-part="armor" fill="#b8c8e8" ${K.s(o,1.4)}><path d="M26 62 Q22 54 30 50 L36 60Z"/><path d="M74 62 Q78 54 70 50 L64 60Z"/></g>
+ ${K.M(`<path data-part="fin" d="M30 56 Q10 46 8 30 Q22 38 34 48Z" fill="#b8c8e8" ${K.s(o,1.6)}/>`)}
+ <path data-part="neck" d="M42 54 Q40 40 44 32 L56 32 Q60 40 58 54Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="crest" d="M40 22 Q50 2 60 22 Q56 16 50 16 Q44 16 40 22Z" fill="#b8c8e8" ${K.s(o,1.6)}/>
+ <path data-part="head" d="M36 30 Q36 18 50 18 Q64 18 64 30 Q64 40 50 42 Q36 40 36 30Z" fill="${F}" ${K.s(o)}/>${K.hl(44,23,6,2.6,-10,.55)}
+ ${K.eye(44,29,3.2,3.6,'#d0213a')}${K.eye(56,29,3.2,3.6,'#d0213a')}
+ <path d="M46 36 Q50 38.5 54 36" fill="none" ${K.s(o,1.4)}/>`;},
+
+ palkia:K=>{const o='#5a2a5a',F=K.f('b');return `<defs>${K.rg('b','#ffffff','#f2d6ee','#c89ac8')}</defs>${K.sh(30)}
+ ${K.M(`<g data-part="wing"><path d="M34 54 Q14 40 4 20 Q18 26 26 22 Q24 36 38 46Z" fill="#c89ac8" ${K.s(o,1.6)}/></g>`)}
+ <g data-part="legs"><rect x="34" y="82" width="11" height="16" rx="5" fill="${F}" ${K.s(o,1.8)}/><rect x="55" y="82" width="11" height="16" rx="5" fill="${F}" ${K.s(o,1.8)}/></g>
+ <ellipse data-part="body" cx="50" cy="70" rx="20" ry="20" fill="${F}" ${K.s(o)}/>
+ ${K.M(`<g data-part="shoulder-pearl"><circle cx="30" cy="58" r="7" fill="#ff8ac8" ${K.s(o,1.6)}/>${K.hl(28,56,2.4,1.6,0,.9)}</g>`)}
+ <path data-part="stripe" d="M44 56 L50 88 L56 56" fill="none" stroke="#9a5aa8" stroke-width="3"/>
+ <path data-part="neck" d="M44 54 Q42 40 46 32 L54 32 Q58 40 56 54Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="head" d="M36 28 Q38 16 50 16 Q62 16 64 28 Q62 40 50 40 Q38 40 36 28Z" fill="${F}" ${K.s(o)}/>${K.hl(44,21,6,2.4,-10,.7)}
+ <path data-part="horn" d="M46 18 Q48 4 56 2 Q52 10 54 18Z" fill="#c89ac8" ${K.s(o,1.4)}/>
+ ${K.eye(44,28,3,3.4,'#d0213a')}${K.eye(56,28,3,3.4,'#d0213a')}${K.blush(39,34,3)}${K.blush(61,34,3)}
+ <path d="M46 34 Q50 36.5 54 34" fill="none" ${K.s(o,1.4)}/>`;},
+
+ reshiram:K=>{const o='#5a5a6a',F=K.f('b');return `<defs>${K.rg('b','#ffffff','#f4f4f8','#c8c8d6')}</defs>${K.sh(30)}
+ ${K.M(`<g data-part="wing"><path d="M34 52 Q10 44 -4 54 Q8 58 4 66 Q16 64 16 74 Q26 66 36 64Z" fill="${F}" ${K.s(o,1.6)}/><path d="M-4 54 Q8 58 4 66 Q16 64 16 74" fill="none" stroke="#d6d6e4" stroke-width="1.6"/></g>`)}
+ <g data-part="tail-fire"><path d="M58 86 Q76 98 86 86 Q92 76 84 66 Q86 78 76 80 Q80 70 72 64 Q70 80 58 82Z" fill="#ffb347" ${K.s('#c45a00',1.4)}/><path d="M66 84 Q76 90 82 82 Q78 78 72 80Z" fill="#fff2a8"/></g>
+ <g data-part="legs"><rect x="37" y="82" width="10" height="16" rx="5" fill="${F}" ${K.s(o,1.8)}/><rect x="53" y="82" width="10" height="16" rx="5" fill="${F}" ${K.s(o,1.8)}/></g>
+ <ellipse data-part="body" cx="50" cy="70" rx="18" ry="19" fill="${F}" ${K.s(o)}/>
+ <path data-part="neck" d="M44 54 Q42 40 46 32 L54 32 Q58 40 56 54Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="mane" d="M38 24 Q30 12 40 4 Q42 14 48 16 Q50 6 58 2 Q58 14 62 20 Q70 18 70 28 Q60 26 50 28 Q42 26 38 24Z" fill="${F}" ${K.s(o,1.6)}/>
+ <path data-part="head" d="M38 30 Q38 20 50 20 Q62 20 62 30 Q62 40 50 42 Q38 40 38 30Z" fill="${F}" ${K.s(o)}/>${K.hl(45,24,5,2.2,-10,.8)}
+ ${K.eye(45,30,3,3.4,'#2a7bd5')}${K.eye(56,30,3,3.4,'#2a7bd5')}${K.blush(40,36,3)}${K.blush(61,36,3)}
+ <path d="M47 36 Q50.5 38.5 54 36" fill="none" ${K.s(o,1.4)}/>`;}
 };
 
 let SVGN=0;
@@ -1331,7 +1395,7 @@ const SFX={
 
 /* ============ 화면 · 공통 UI ============ */
 let CUR='home';
-const RENDER={home:renderHome,camera:camStart,dex:renderDex,math:renderMath,bag:renderBag,setup:renderSetup,player:renderPlayer};
+const RENDER={home:renderHome,camera:camStart,dex:renderDex,fuse:renderFuse,math:renderMath,bag:renderBag,setup:renderSetup,player:renderPlayer};
 function go(name){
   if(CUR==='battle'&&name!=='battle'){B.over=true;B.gen++;bqClose();}
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
@@ -1397,11 +1461,11 @@ function camStop(){CAM.on=false;cancelAnimationFrame(CAM.raf);swStop();}
 function camMsg(t){const e=$('#camMsg');e.textContent=t;e.style.opacity=1;clearTimeout(CAM.msgT);CAM.msgT=setTimeout(()=>e.style.opacity=0,2600);}
 function rollMon(diff){
   const d=DIFF[diff||0],w={일반:70,희귀:26,전설:d.legend},cnt={};
-  MONS.forEach(m=>cnt[m.rar]=(cnt[m.rar]||0)+1);
-  const arr=MONS.map(m=>w[m.rar]/cnt[m.rar]),tot=arr.reduce((a,b)=>a+b,0);
+  CAN_SPAWN.forEach(m=>cnt[m.rar]=(cnt[m.rar]||0)+1);
+  const arr=CAN_SPAWN.map(m=>w[m.rar]/cnt[m.rar]),tot=arr.reduce((a,b)=>a+b,0);
   let r=Math.random()*tot;
-  for(let i=0;i<MONS.length;i++){r-=arr[i];if(r<=0)return MONS[i];}
-  return MONS[0];
+  for(let i=0;i<CAN_SPAWN.length;i++){r-=arr[i];if(r<=0)return CAN_SPAWN[i];}
+  return CAN_SPAWN[0];
 }
 /* 속도는 매 프레임 DIFF에서 다시 계산 → 난이도 버튼을 누르면 즉시 새 속도 적용 */
 const speedOf=o=>DIFF[CAM.diff].sp*(RAR_SP[o.m.rar]||1);
@@ -1621,7 +1685,8 @@ async function camCatchFx(o,reg,p){
  * 한 번에 여러 마리 = 콤보 보너스. 가시공에 닿으면 -10점(무서운 연출 없음). 놓친 친구는 벌점 없음.
  * 제한 시간 안에 목표 점수를 넘으면 이번 판 주인공(희귀·전설 우대)을 도감에 등록(registerCatch → 재포획 레벨업 그대로). */
 const SW_TARGET=[300,500,800];
-let SW_TIME=45;                       // 판 길이(초)
+let SW_TIMES=[45,35,30];               // v6.4: 판 길이(초) 쉬움/보통/초고속
+let SW_TIME=45;                       // 이번 판 길이(시작할 때 난이도로 정함)
 let SW_BOMB=[0.12,0.17,0.24];          // 💣 폭탄 확률: 쉬움 적게 → 초고속 자주
 const SW_SPEED=1.25,SW_RUSH=20,SW_RUSHX=1.35; // v6.2: 기본 속도 ×1.25, 마지막 20초는 ×1.35 더 빠르게
 const SW={on:false,raf:0,objs:[],score:0,target:100,t0:0,last:0,spawnT:0,star:null,down:false,px:0,py:0,combo:0,best:0,hud:0,trailT:0,cnt:0};
@@ -1640,19 +1705,19 @@ function swMsg(t){const e=$('#swMsg');e.textContent=t;e.style.opacity=1;clearTim
 function swPickStar(){let m=rollMon(CAM.diff);for(let i=0;i<2&&m.rar==='일반';i++)m=rollMon(CAM.diff);return m;}
 function swHudDraw(){
   const left=SW.on?Math.max(0,Math.ceil(SW_TIME-(performance.now()-SW.t0)/1000)):SW_TIME,pct=Math.min(100,SW.score/SW.target*100);
-  $('#swHud').innerHTML=`<div class="sstar${lgc(SW.star)}">${monSVG(SW.star)}</div><div style="flex:none">⭐${esc(SW.star.name)}</div><div class="sg"><i style="width:${pct}%"></i></div><div style="flex:none">${SW.score}/${SW.target}</div><div style="flex:none">⏰${left}</div>`;
+  $('#swHud').innerHTML=`<div class="sstar${lgc(SW.star)}">${monSVG(SW.star)}</div><div style="flex:none">⭐${esc(SW.star.name)}</div><div class="sg"><i style="width:${pct}%"></i></div><div style="flex:none">${SW.score}/${SW.target}</div><div class="swtime${SW.on&&left<=10?' swwarn':''}" style="flex:none">⏰${left}</div>`;
 }
 function swReady(){
   swStop();
   const f=$('#swf');f.querySelectorAll('.swm,.swt,.swc').forEach(e=>e.remove());
-  SW.star=swPickStar();SW.score=0;SW.combo=0;SW.best=0;SW.target=SW_TARGET[CAM.diff]||100;
+  SW.star=swPickStar();SW.score=0;SW.combo=0;SW.best=0;SW.target=SW_TARGET[CAM.diff]||100;SW_TIME=SW_TIMES[CAM.diff]||45;
   swHudDraw();$('#swGo').classList.remove('hidden');
   swMsg(`이번 주인공은 ${SW.star.name}! ${SW.target}점을 모으면 잡을 수 있어! 💣 폭탄은 피해!`);
 }
 function swStart(){
   if(SW.on||CUR!=='camera'||CAM.mode!=='swipe')return;
   closeModal();
-  SW.on=true;SW.rushed=false;SW.score=0;SW.combo=0;SW.best=0;SW.objs=[];SW.cnt=0;SW.t0=SW.last=performance.now();SW.spawnT=350;SW.hud=0;
+  SW_TIME=SW_TIMES[CAM.diff]||45;SW.on=true;SW.rushed=false;SW.score=0;SW.combo=0;SW.best=0;SW.objs=[];SW.cnt=0;SW.t0=SW.last=performance.now();SW.spawnT=350;SW.hud=0;
   $('#swGo').classList.add('hidden');swHudDraw();SFX.tap();swMsg('휙! 손가락으로 그어서 잡아봐! ✨');
   cancelAnimationFrame(SW.raf);SW.raf=requestAnimationFrame(swLoop);
 }
@@ -1735,10 +1800,60 @@ function swEnd(ok){
     setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">💨</div><h2>펑! 아깝다!</h2><div style="width:120px;height:120px;margin:0 auto">${BOMB_SVG}</div><p style="font-size:19px">폭탄을 건드렸어요! 😵<br>${SW.score}점 / 목표 ${SW.target}점<br>💣 폭탄은 피해서 그어야 해요. ${m.name}${josa(m.name,'이','가').slice(m.name.length)} 기다리고 있어!</p><button class="big" onclick="closeModal();swReady()">✨ 다시 도전!</button><button class="btn gray" onclick="closeModal()">닫기</button>`);},700);
   }else{
     SFX.timeup();
-    setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">⏰</div><h2>시간 끝!</h2><div class="mbig${lgc(m)}">${monSVG(m)}</div><p style="font-size:19px">${SW.score}점 / 목표 ${SW.target}점<br>아쉬워! ${m.name}${josa(m.name,'이','가').slice(m.name.length)} 다음 판을 기다리고 있어! 💪</p><button class="big" onclick="closeModal();swReady()">✨ 다시 하기!</button><button class="btn gray" onclick="closeModal()">닫기</button>`);},300);
+    setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">⏰</div><h2>시간 종료! 아깝다!</h2><div class="mbig${lgc(m)}">${monSVG(m)}</div><p style="font-size:19px">${SW.score}점 / 목표 ${SW.target}점<br>아쉬워! ${m.name}${josa(m.name,'이','가').slice(m.name.length)} 다음 판을 기다리고 있어! 💪</p><button class="big" onclick="closeModal();swReady()">✨ 다시 도전!</button><button class="btn gray" onclick="closeModal()">닫기</button>`);},300);
   }
 }
 (function(){const f=document.getElementById('swf');if(!f)return;f.addEventListener('pointerdown',swDown);f.addEventListener('pointermove',swMove);['pointerup','pointercancel','pointerleave'].forEach(t=>f.addEventListener(t,swUp));})();
+
+/* ============ 🔮 v6.4 카드 합성: 남는 카드(같은 친구 2장째부터) 3장 → 25% 확률로 합성 전용 전설 드래곤 ============ */
+const FUSE_COST=3,FUSE_RATE=0.25;
+let FUSE_RNG=()=>Math.random();
+const FUSE={sel:{},target:null,busy:false};
+const fuseCards=()=>MONS.filter(m=>m.fuse);
+function fuseMats(p){return CAN_SPAWN.filter(m=>(p.dex[m.id]||0)>1).map(m=>({m,extra:p.dex[m.id]-1})).sort((a,b)=>b.extra-a.extra);}
+const fuseSelN=()=>Object.values(FUSE.sel).reduce((a,b)=>a+b,0);
+function renderFuse(){
+  const p=P(),mats=fuseMats(p),tot=mats.reduce((a,x)=>a+x.extra,0),fz=fuseCards();
+  if(!FUSE.target||!MON[FUSE.target]||!MON[FUSE.target].fuse)FUSE.target=fz[0].id;
+  for(const id of Object.keys(FUSE.sel)){const x=mats.find(q=>q.m.id===id);if(!x||FUSE.sel[id]<=0)delete FUSE.sel[id];else FUSE.sel[id]=Math.min(FUSE.sel[id],x.extra);}
+  const ns=fuseSelN();
+  $('#fuseHead').innerHTML=`🔮 <b>카드 합성</b><div style="font-size:17px;margin-top:4px">같은 친구를 여러 번 잡아서 생긴 <b>남는 카드 ${FUSE_COST}장</b>을 넣고 도전해요!<br>✨ 성공 확률 <b>25%</b> · 실패하면 넣은 카드는 사라져요</div>`;
+  let h=`<div class="card"><div class="lbl">① 만들고 싶은 합성 전용 카드</div><div class="fzgrid">${fz.map(m=>{const own=p.dex[m.id]||0;return `<button class="fzt${FUSE.target===m.id?' on':''}" onclick="FUSE.target='${m.id}';renderFuse()"><div class="fzimg${own?lgc(m):' sil'}">${monSVG(m)}</div><b>${own?m.name:'???'}</b><small>${own?'Lv.'+lvl(p,m.id):'아직 없음'}</small></button>`;}).join('')}</div></div>`;
+  h+=`<div class="card"><div class="lbl">② 재료 넣기 (${ns}/${FUSE_COST}) · 남는 카드 ${tot}장</div>`;
+  if(!mats.length)h+=`<p>남는 카드가 없어요. 사진기·휙! 포획으로 <b>같은 친구를 2번 이상</b> 잡아 오세요! 📷</p>`;
+  else h+=`<div class="fzmats">${mats.map(x=>{const s=FUSE.sel[x.m.id]||0;return `<div class="fzm${s?' on':''}"><button class="fzmi" onclick="fuseAdd('${x.m.id}')">${monSVG(x.m)}<span class="fzc">×${x.extra-s}</span></button>${s?`<button class="fzx" onclick="fuseSub('${x.m.id}')">−${s}</button>`:''}</div>`;}).join('')}</div>
+    <div class="row" style="justify-content:center;margin-top:6px"><button class="btn sm y" onclick="fuseAuto()">✨ 자동으로 넣기</button><button class="btn sm gray" onclick="fuseClear()">비우기</button></div>`;
+  h+=`</div><button class="big go" id="fuseGo" ${ns===FUSE_COST&&!FUSE.busy?'':'disabled'} onclick="fuseGo()">🔮 합성 도전! (25%)</button>`;
+  if(tot<FUSE_COST)h+=`<p class="center"><small>남는 카드가 ${FUSE_COST-tot}장 더 있으면 도전할 수 있어요!</small></p>`;
+  h+=`<button class="btn gray" onclick="go('dex')">📖 도감으로</button>`;
+  $('#fuseBox').innerHTML=h;
+}
+function fuseAdd(id){const x=fuseMats(P()).find(q=>q.m.id===id);if(!x||FUSE.busy||fuseSelN()>=FUSE_COST)return;const s=FUSE.sel[id]||0;if(s>=x.extra)return;FUSE.sel[id]=s+1;SFX.tap();renderFuse();}
+function fuseSub(id){if(FUSE.busy||!FUSE.sel[id])return;FUSE.sel[id]--;if(!FUSE.sel[id])delete FUSE.sel[id];renderFuse();}
+function fuseClear(){if(FUSE.busy)return;FUSE.sel={};renderFuse();}
+function fuseAuto(){if(FUSE.busy)return;FUSE.sel={};let need=FUSE_COST;for(const x of fuseMats(P())){if(!need)break;const t=Math.min(need,x.extra);FUSE.sel[x.m.id]=t;need-=t;}renderFuse();}
+async function fuseGo(){
+  if(FUSE.busy||fuseSelN()!==FUSE_COST)return;
+  const p=P(),mats=fuseMats(p);
+  for(const id in FUSE.sel){const x=mats.find(q=>q.m.id===id);if(!x||FUSE.sel[id]>x.extra)return renderFuse();}
+  FUSE.busy=true;
+  const used=Object.entries(FUSE.sel),t=MON[FUSE.target];
+  for(const [id,c] of used)p.dex[id]-=c;           // 남는 카드만 쓰므로 도감에서 사라지는 친구는 없음
+  const ok=FUSE_RNG()<FUSE_RATE;
+  p.stats.fuse=(p.stats.fuse||0)+1;if(ok)p.stats.fuseOk=(p.stats.fuseOk||0)+1;
+  const reg=ok?registerCatch(p,t.id):null;save();FUSE.sel={};
+  showModal(`<h2>🔮 합성 중...</h2><div class="fzanim">${used.map(([id])=>`<span class="fzspin">${monSVG(MON[id])}</span>`).join('')}</div><p>두근두근... ✨</p>`);
+  SFX.shake();await sleep(1500);
+  if(ok){
+    SFX.caught();confetti();
+    const L=lvl(p,t.id);
+    showModal(`<div class="res">🎉</div><h2>합성 대성공!</h2><div class="mbig${lgc(t)}">${monSVG(t)}</div><h2>${t.name} ${rarBadge(t)}</h2><div class="fuseb inl">🔮 합성 전용</div><p style="font-size:19px">${reg.first?`📖 도감에 ${josa(t.name,'이','가')} 등록됐어!`:reg.gx&&reg.gx.up?`또 만들어서 <b>레벨 업! Lv.${L}</b>`:`또 만들었어! <b>Lv.${L}</b>`}</p><button class="big" onclick="closeModal();renderFuse()">🔮 계속 합성하기</button><button class="btn y" onclick="closeModal();go('dex')">📖 도감 보기</button>`);
+  }else{
+    SFX.fail();
+    showModal(`<div class="res">💨</div><h2>아깝다!</h2><div class="fzanim">${used.map(([id])=>`<span class="fzpuff">${monSVG(MON[id])}</span>`).join('')}</div><p style="font-size:19px">합성에 실패했어요. 다음에 다시 도전해 보자! 💪<br><small>(성공 확률 25% — 4번에 1번쯤 성공해요)</small></p><button class="big" onclick="closeModal();renderFuse()">🔮 다시 도전하기</button>`);
+  }
+  FUSE.busy=false;rerender();
+}
 
 /* ============ 📖 도감 ============ */
 let DEXF='all';
@@ -1746,12 +1861,12 @@ function setDexF(k){DEXF=k;renderDex();}
 function renderDex(){
   const p=P(),n=Object.keys(p.dex).length;
   const nk=k=>MONS.filter(m=>kindOf(m)===k&&p.dex[m.id]).length,tk=k=>MONS.filter(m=>kindOf(m)===k).length;
-  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스 · 레쿠쟈 · 기라티나 · 루기아 · 칠색조를 사진기로 찾아봐! (카드를 누르면 자세히)</small><div style="margin-top:6px;font-size:16px">⚡ 포켓몬 <b>${nk('poke')}</b>/${tk('poke')} · 🐞 곤충 <b>${nk('bug')}</b>/${tk('bug')}</div>${kfBar(DEXF,'setDexF')}`;
+  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스 · 레쿠쟈 · 기라티나 · 루기아 · 칠색조를 사진기로 찾아봐! (카드를 누르면 자세히)</small><div style="margin-top:6px;font-size:16px">⚡ 포켓몬 <b>${nk('poke')}</b>/${tk('poke')} · 🐞 곤충 <b>${nk('bug')}</b>/${tk('bug')}</div>${kfBar(DEXF,'setDexF')}<button class="btn v" style="margin-top:6px" onclick="go('fuse')">🔮 카드 합성하러 가기 (25%)</button>`;
   $('#dexGrid').innerHTML=MONS.map((m,i)=>{
     if(!kfOk(m,DEXF)) return '';
     const c=p.dex[m.id]||0,lg=m.rar==='전설'?' lg':'';
-    if(!c) return `<div class="dcard unk${lg}"><div class="dimg sil">${monSVG(m)}</div><div class="dn">No.${i+1} ???</div><div class="dt">${m.rar==='전설'?'✨전설':m.rar} · 아직 못 만남</div></div>`;
-    return `<div class="dcard${lg}" style="--tc:${m.color}" onclick="dexDetail('${m.id}')"><div class="dimg${lgc(m)}">${monSVG(m)}</div><div class="dn">${m.name}</div><div class="dt">${TYPES[m.type].e}${m.type} · <b>Lv.${lvl(p,m.id)}</b></div>${expBar(p,m.id,true)}${repId(p)===m.id?'<div class="repb">⭐대표</div>':''}${m.rar==='전설'?'<div class="lgb">✨전설</div>':''}</div>`;
+    if(!c) return `<div class="dcard unk${lg}"><div class="dimg sil">${monSVG(m)}</div><div class="dn">No.${i+1} ???</div><div class="dt">${m.fuse?'🔮 합성으로만 만날 수 있어요':(m.rar==='전설'?'✨전설':m.rar)+' · 아직 못 만남'}</div></div>`;
+    return `<div class="dcard${lg}" style="--tc:${m.color}" onclick="dexDetail('${m.id}')"><div class="dimg${lgc(m)}">${monSVG(m)}</div><div class="dn">${m.name}</div><div class="dt">${TYPES[m.type].e}${m.type} · <b>Lv.${lvl(p,m.id)}</b></div>${expBar(p,m.id,true)}${repId(p)===m.id?'<div class="repb">⭐대표</div>':''}${m.rar==='전설'?'<div class="lgb">✨전설</div>':''}${m.fuse?'<div class="fuseb">🔮합성 전용</div>':''}</div>`;
   }).join('');
 }
 function dexDetail(id){
@@ -2193,14 +2308,14 @@ function renderSetup(){
   $('#setupBox').innerHTML=h;
 }
 function setP2(i){const os=others();SETUP.p2=i<0?null:os[i];renderSetup();}
-function pickGuest(){pickMon(MONS.map(m=>m.id),'🙋 손님 포켓몬 고르기',id=>{SETUP.guest=id;renderSetup();},false,null);}
+function pickGuest(){pickMon(CAN_SPAWN.map(m=>m.id),'🙋 손님 포켓몬 고르기',id=>{SETUP.guest=id;renderSetup();},false,null);}
 function mkFighter(side,label,owner,id,ex){
   const p=owner?DB.players[owner]:null,st=calcStats(p,id,!!p);
   if(ex){st.hp=Math.round(st.hp*ex.m)+ex.hp;st.atk=Math.round(st.atk*ex.m)+ex.atk;}
   return {side,label,owner,m:MON[id],st,hp:st.hp,max:st.hp,en:0};
 }
 function aiPick(level,myPw){
-  const list=MONS.map(m=>({m,pw:m.hp+m.atk*5}));
+  const list=CAN_SPAWN.map(m=>({m,pw:m.hp+m.atk*5}));
   let c;
   if(level===0)c=list.filter(x=>x.m.rar!=='전설'&&x.pw<=myPw*0.95);
   else if(level===1)c=list.filter(x=>x.m.rar!=='전설'&&Math.abs(x.pw-myPw)<=myPw*0.3);
@@ -2412,7 +2527,7 @@ const bgLive=()=>BQ.on&&!BQ.done&&!BQ.ai;
 
 /* 🃏 메모리: 4×2 / 4×3 / 4×4 */
 function bgMemory(){
-  const [c,r]=[[4,2],[4,3],[4,4]][BG.lv],n=c*r/2,mons=shuffle(MONS.slice()).slice(0,n);
+  const [c,r]=[[4,2],[4,3],[4,4]][BG.lv],n=c*r/2,mons=shuffle(CAN_SPAWN.slice()).slice(0,n);
   const cards=shuffle([...mons,...mons]);
   BG.st={cards,open:[],done:0,n,lock:false};
   $('#bgHint').textContent=`같은 친구 ${n}쌍을 찾아요! (0/${n})`;
@@ -2452,7 +2567,7 @@ function mazePath(w,N){ // BFS: (0,0) → (N-1,N-1) 칸 목록, 없으면 null
 }
 function bgMaze(a){
   const N=[5,6,7][BG.lv];let w,tries=0;do{w=mazeGen(N);tries++;}while(!mazePath(w,N)&&tries<20);
-  const goal=pick(MONS.filter(m=>m.id!==a.m.id));
+  const goal=pick(CAN_SPAWN.filter(m=>m.id!==a.m.id));
   BG.st={N,w,px:0,py:0,goal,me:a.m,sx:0,sy:0};
   $('#bgHint').innerHTML=`${esc(a.m.name)}${josa(a.m.name,'을','를').slice(a.m.name.length)} 움직여 ${esc(goal.name)}에게 가요! (화살표·밀기·옆 칸 누르기)`;
   let L='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=w[y][x];if(c.n)L+=`M${x} ${y}h1`;if(c.w)L+=`M${x} ${y}v1`;if(y===N-1&&c.s)L+=`M${x} ${y+1}h1`;if(x===N-1&&c.e)L+=`M${x+1} ${y}v1`;}
@@ -2485,7 +2600,7 @@ function bgScatter(n,minD,pad){ // 서로 너무 겹치지 않는 위치(0~1)
 }
 function bgHidden(){
   const nt=[3,4,5][BG.lv],nd=[7,10,13][BG.lv],ndec=[8,11,14][BG.lv];
-  const pool=shuffle(MONS.slice()),targets=pool.slice(0,nt),others=pool.slice(nt,nt+nd);
+  const pool=shuffle(CAN_SPAWN.slice()),targets=pool.slice(0,nt),others=pool.slice(nt,nt+nd);
   const items=shuffle([...targets.map(m=>({m,t:true})),...others.map(m=>({m,t:false}))]),pts=bgScatter(items.length,0.13,0.07);
   items.forEach((it,i)=>{it.x=pts[i][0];it.y=pts[i][1];it.s=0.11+Math.random()*0.04;it.r=rnd(-25,25);it.found=false;});
   BG.st={items,left:nt,nt};
@@ -2504,7 +2619,7 @@ function bgHid(i){
 /* 👀 틀린그림찾기: 같은 그림 두 장, 오른쪽(아래)에 3/4/5군데 다름(사라짐·색·크기·위치·하나 더) */
 function bgDiff(){
   const nd=[3,4,5][BG.lv],K=[10,12,14][BG.lv],nm=Math.round(K*0.45);
-  const mons=shuffle(MONS.slice()).slice(0,nm),pts=bgScatter(K+2,0.17,0.09);
+  const mons=shuffle(CAN_SPAWN.slice()).slice(0,nm),pts=bgScatter(K+2,0.17,0.09);
   const base=[...Array(K)].map((_,i)=>({x:pts[i][0],y:pts[i][1],s:0.13+Math.random()*0.04,m:i<nm?mons[i]:null,e:i<nm?null:pick(BG_DECOR)}));
   const kinds=['gone','color','big','move','extra'],idx=shuffle([...Array(K).keys()]);
   const diffs=[];
