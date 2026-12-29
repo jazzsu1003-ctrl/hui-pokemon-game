@@ -378,6 +378,9 @@ small{font-size:14px;opacity:.85}
 .bgpanel{position:relative;flex:1 1 300px;max-width:360px;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(#d8f0ff,#e9ffe0);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;container-type:inline-size;touch-action:manipulation}
 .bgdi{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .bgemo{font-size:9cqw;line-height:1}
+.bgprop{position:absolute;right:-8%;top:-10%;line-height:1;pointer-events:none}
+.bgcamo{position:absolute;aspect-ratio:1;border-radius:50%;z-index:1;pointer-events:none;opacity:.55}
+.bgscene.hot{background:radial-gradient(ellipse 40% 22% at 20% 52%,#7fcf6a 60%,transparent 62%),radial-gradient(ellipse 45% 25% at 80% 50%,#86d672 60%,transparent 62%),linear-gradient(#a8dcff 0%,#dff4ff 38%,#a6e48c 46%,#7ccc66 100%)}
 .bgcirc{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:4px solid #ff3b7a;border-radius:50%;pointer-events:none;animation:pop .3s ease}
 .bgx{position:absolute;transform:translate(-50%,-50%);color:#999;font-size:24px;font-weight:900;pointer-events:none}
 .bgai{padding:10px}.bgaimon{width:120px;height:120px;margin:0 auto;animation:bgpulse .6s infinite alternate}
@@ -507,7 +510,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v6.4'; // v6.4: 휙! 포획 45/35/30초·10초 깜빡임·'시간 종료! 아깝다!' · 🔮 카드 합성(25%) + 합성 전용 디아루가·펄기아·레시라무 | v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6.5'; // v6.4: 휙! 포획 45/35/30초·10초 깜빡임·'시간 종료! 아깝다!' · 🔮 카드 합성(25%) + 합성 전용 디아루가·펄기아·레시라무 | v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -579,6 +582,51 @@ const MONS=[
  {id:'firefly',kind:'bug',name:'반딧불이',type:'곤충',color:'#FFF36A',belly:'#FFF36A',ears:'none',deco:'✨',skill:'반짝 불빛',ult:'밤하늘 등불',fx:'bug',hp:95,atk:15,rar:'일반'},
  {id:'cricket',kind:'bug',name:'귀뚜라미',type:'곤충',color:'#8A5A24',belly:'#8A5A24',ears:'none',deco:'🎵',skill:'귀뚤 노래',ult:'가을 합창',fx:'bug',hp:95,atk:15,rar:'일반'},
  {id:'ant',kind:'bug',name:'개미',type:'곤충',color:'#B03A24',belly:'#B03A24',ears:'none',deco:'🍃',skill:'영차 영차',ult:'개미 행진',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'soldier_ant',kind:'bug',name:'병정개미',type:'곤충',color:'#7A2A14',belly:'#7A2A14',ears:'none',deco:'🛡️',skill:'큰턱 경례',ult:'개미 경비대',fx:'bug',hp:110,atk:18,rar:'일반'},
+ {id:'fire_ant',kind:'bug',name:'불개미',type:'곤충',color:'#E8501A',belly:'#E8501A',ears:'none',deco:'🔥',skill:'따끔 인사',ult:'불개미 행진',fx:'bug',hp:100,atk:17,rar:'일반'},
+ {id:'water_strider',kind:'bug',name:'소금쟁이',type:'곤충',color:'#3A3A4A',belly:'#3A3A4A',ears:'none',deco:'💧',skill:'물 위 미끄럼',ult:'연못 스케이트',fx:'bug',hp:90,atk:14,rar:'일반'},
+ {id:'long_head_hopper',kind:'bug',name:'방아깨비',type:'곤충',color:'#8AD848',belly:'#8AD848',ears:'none',deco:'🌾',skill:'방아 찧기',ult:'초원 대점프',fx:'bug',hp:100,atk:15,rar:'일반'},
+ {id:'katydid',kind:'bug',name:'여치',type:'곤충',color:'#5AC83A',belly:'#5AC83A',ears:'none',deco:'🎶',skill:'찌르르 노래',ult:'여름밤 합창',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'cicada',kind:'bug',name:'매미',type:'곤충',color:'#3A5A2A',belly:'#3A5A2A',ears:'none',deco:'🎤',skill:'맴맴 노래',ult:'여름 대합창',fx:'bug',hp:105,atk:15,rar:'일반'},
+ {id:'citrus_longhorn',kind:'bug',name:'알락하늘소',type:'곤충',color:'#1D1D26',belly:'#1D1D26',ears:'none',deco:'⚪',skill:'긴 더듬이 인사',ult:'점박이 탐험',fx:'bug',hp:105,atk:16,rar:'일반'},
+ {id:'antlion',kind:'bug',name:'개미귀신',type:'곤충',color:'#8A6A40',belly:'#8A6A40',ears:'none',deco:'⏳',skill:'모래 함정',ult:'모래 소용돌이',fx:'bug',hp:95,atk:16,rar:'일반'},
+ {id:'diving_beetle',kind:'bug',name:'물방개',type:'곤충',color:'#2A3A20',belly:'#2A3A20',ears:'none',deco:'🫧',skill:'물방울 수영',ult:'연못 잠수',fx:'bug',hp:105,atk:16,rar:'일반'},
+ {id:'chafer',kind:'bug',name:'풍뎅이',type:'곤충',color:'#3AC85A',belly:'#3AC85A',ears:'none',deco:'💚',skill:'반짝 날기',ult:'초록 보석 춤',fx:'bug',hp:100,atk:15,rar:'일반'},
+ {id:'stink_bug',kind:'bug',name:'노린재',type:'곤충',color:'#6A9A2A',belly:'#6A9A2A',ears:'none',deco:'🛡️',skill:'방패 인사',ult:'방패 대행진',fx:'bug',hp:95,atk:14,rar:'일반'},
+ {id:'cabbage_white',kind:'bug',name:'배추흰나비',type:'곤충',color:'#F4F4F4',belly:'#F4F4F4',ears:'none',deco:'🤍',skill:'살랑 날갯짓',ult:'배추밭 나들이',fx:'bug',hp:90,atk:14,rar:'일반'},
+ {id:'monarch',kind:'bug',name:'제왕나비',type:'곤충',color:'#FF9A1A',belly:'#FF9A1A',ears:'none',deco:'👑',skill:'여행 날갯짓',ult:'대륙 횡단 춤',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'red_dragonfly',kind:'bug',name:'고추잠자리',type:'곤충',color:'#E8261A',belly:'#E8261A',ears:'none',deco:'🌶️',skill:'빨간 비행',ult:'가을 하늘 춤',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'hoverfly',kind:'bug',name:'꽃등에',type:'곤충',color:'#FFCC1C',belly:'#FFCC1C',ears:'none',deco:'🌸',skill:'공중 멈춤',ult:'꽃밭 정찰',fx:'bug',hp:90,atk:14,rar:'일반'},
+ {id:'stick_insect',kind:'bug',name:'대벌레',type:'곤충',color:'#8A9A4A',belly:'#8A9A4A',ears:'none',deco:'🌿',skill:'나뭇가지 변신',ult:'숲속 숨바꼭질',fx:'bug',hp:100,atk:14,rar:'일반'},
+ {id:'pill_bug',kind:'bug',name:'공벌레',type:'곤충',color:'#5A5A6A',belly:'#5A5A6A',ears:'none',deco:'⚫',skill:'동글 말기',ult:'데굴데굴 공',fx:'bug',hp:110,atk:14,rar:'일반'},
+ {id:'silk_moth',kind:'bug',name:'누에나방',type:'곤충',color:'#EFE6D0',belly:'#EFE6D0',ears:'none',deco:'🧵',skill:'보송 날갯짓',ult:'비단실 선물',fx:'bug',hp:95,atk:14,rar:'일반'},
+ {id:'mole_cricket',kind:'bug',name:'땅강아지',type:'곤충',color:'#8A5A2A',belly:'#8A5A2A',ears:'none',deco:'⛏️',skill:'굴 파기',ult:'땅속 탐험',fx:'bug',hp:110,atk:16,rar:'일반'},
+ {id:'king_stag',kind:'bug',name:'왕사슴벌레',type:'곤충',color:'#24242E',belly:'#24242E',ears:'none',deco:'🪲',skill:'집게 꽉',ult:'왕집게 하트',fx:'bug',hp:165,atk:29,rar:'희귀'},
+ {id:'atlas_beetle',kind:'bug',name:'아틀라스장수풍뎅이',type:'곤충',color:'#3A4A20',belly:'#3A4A20',ears:'none',deco:'🔱',skill:'세 뿔 밀기',ult:'아틀라스 뿔 하트',fx:'bug',hp:170,atk:30,rar:'희귀'},
+ {id:'dung_beetle',kind:'bug',name:'쇠똥구리',type:'곤충',color:'#24242E',belly:'#24242E',ears:'none',deco:'🟤',skill:'데굴데굴 굴리기',ult:'똥공 대굴 하트',fx:'bug',hp:145,atk:25,rar:'희귀'},
+ {id:'argiope',kind:'bug',name:'호랑거미',type:'곤충',color:'#FFD23B',belly:'#FFD23B',ears:'none',deco:'🕸️',skill:'지그재그 거미줄',ult:'황금 거미줄 하트',fx:'bug',hp:150,atk:27,rar:'희귀'},
+ {id:'wolf_spider',kind:'bug',name:'늑대거미',type:'곤충',color:'#6A4A2A',belly:'#6A4A2A',ears:'none',deco:'🐺',skill:'번개 달리기',ult:'사냥꾼 점프 하트',fx:'bug',hp:150,atk:28,rar:'희귀'},
+ {id:'joro_spider',kind:'bug',name:'무당거미',type:'곤충',color:'#D8C020',belly:'#D8C020',ears:'none',deco:'🎨',skill:'알록달록 거미줄',ult:'무지개 거미줄 하트',fx:'bug',hp:145,atk:26,rar:'희귀'},
+ {id:'jumping_spider',kind:'bug',name:'깡충거미',type:'곤충',color:'#24242E',belly:'#24242E',ears:'none',deco:'👀',skill:'깡충 점프',ult:'왕눈 점프 하트',fx:'bug',hp:140,atk:27,rar:'희귀'},
+ {id:'wasp',kind:'bug',name:'말벌',type:'곤충',color:'#FFCC1C',belly:'#FFCC1C',ears:'none',deco:'🐝',skill:'윙윙 비행',ult:'말벌 회오리 하트',fx:'bug',hp:155,atk:29,rar:'희귀'},
+ {id:'bumblebee',kind:'bug',name:'호박벌',type:'곤충',color:'#FFCC1C',belly:'#FFCC1C',ears:'none',deco:'🌼',skill:'복슬 꽃가루',ult:'꿀단지 하트',fx:'bug',hp:160,atk:26,rar:'희귀'},
+ {id:'giant_dragonfly',kind:'bug',name:'장수잠자리',type:'곤충',color:'#2A2A20',belly:'#2A2A20',ears:'none',deco:'🛩️',skill:'빙글 대비행',ult:'하늘의 왕 하트',fx:'bug',hp:155,atk:28,rar:'희귀'},
+ {id:'robber_fly',kind:'bug',name:'파리매',type:'곤충',color:'#8A8A80',belly:'#8A8A80',ears:'none',deco:'🪶',skill:'공중 낚아채기',ult:'하늘 사냥꾼 하트',fx:'bug',hp:145,atk:28,rar:'희귀'},
+ {id:'ground_beetle',kind:'bug',name:'멋쟁이딱정벌레',type:'곤충',color:'#2A9A6A',belly:'#2A9A6A',ears:'none',deco:'🌈',skill:'반짝 달리기',ult:'무지개 갑옷 하트',fx:'bug',hp:150,atk:27,rar:'희귀'},
+ {id:'bombardier',kind:'bug',name:'폭탄먼지벌레',type:'곤충',color:'#FF9A2A',belly:'#FF9A2A',ears:'none',deco:'💨',skill:'뿡 연기',ult:'방귀 대포 하트',fx:'bug',hp:145,atk:28,rar:'희귀'},
+ {id:'tiger_beetle',kind:'bug',name:'길앞잡이',type:'곤충',color:'#2AA860',belly:'#2AA860',ears:'none',deco:'🏃',skill:'길 안내',ult:'번개 달리기 하트',fx:'bug',hp:145,atk:29,rar:'희귀'},
+ {id:'big_centipede',kind:'bug',name:'왕지네',type:'곤충',color:'#5A3A20',belly:'#5A3A20',ears:'none',deco:'🐛',skill:'다다다 달리기',ult:'백 발 회오리 하트',fx:'bug',hp:160,atk:30,rar:'희귀'},
+ {id:'giant_hornet',kind:'bug',name:'장수말벌',type:'곤충',color:'#FFB020',belly:'#FFB020',ears:'none',deco:'🐝',skill:'붕붕 돌격',ult:'황금 날개 하트',fx:'bug',hp:230,atk:41,rar:'전설',aura:'#ffb020'},
+ {id:'tarantula_hawk',kind:'bug',name:'타란툴라호크',type:'곤충',color:'#1A2050',belly:'#1A2050',ears:'none',deco:'🧡',skill:'주황 날개 휙',ult:'사막의 번개 하트',fx:'bug',hp:225,atk:42,rar:'전설',aura:'#ff8a2a'},
+ {id:'goliath_spider',kind:'bug',name:'골리앗버드이터',type:'곤충',color:'#7A4A2A',belly:'#7A4A2A',ears:'none',deco:'🕷️',skill:'털복숭이 포옹',ult:'정글의 왕 하트',fx:'bug',hp:240,atk:39,rar:'전설',aura:'#d89a5a'},
+ {id:'emperor_scorpion',kind:'bug',name:'황제전갈',type:'곤충',color:'#1D2A3A',belly:'#1D2A3A',ears:'none',deco:'🦂',skill:'집게 악수',ult:'황제의 꼬리 하트',fx:'bug',hp:235,atk:38,rar:'전설',aura:'#7ad0ff'},
+ {id:'deathstalker',kind:'bug',name:'데스스토커전갈',type:'곤충',color:'#E8C040',belly:'#E8C040',ears:'none',deco:'⚡',skill:'노란 꼬리 톡',ult:'사막의 번쩍 하트',fx:'bug',hp:230,atk:42,rar:'전설',aura:'#ffe066'},
+ {id:'amazon_centipede',kind:'bug',name:'아마존왕지네',type:'곤충',color:'#C8261A',belly:'#C8261A',ears:'none',deco:'🐛',skill:'백 발 달리기',ult:'아마존 회오리 하트',fx:'bug',hp:235,atk:41,rar:'전설',aura:'#ff5a3a'},
+ {id:'hercules_beetle',kind:'bug',name:'헤라클레스장수풍뎅이',type:'곤충',color:'#C8B860',belly:'#C8B860',ears:'none',deco:'🪲',skill:'긴 뿔 들어올리기',ult:'세계 최강 뿔 하트',fx:'bug',hp:250,atk:40,rar:'전설',aura:'#ffe066'},
+ {id:'titan_beetle',kind:'bug',name:'타이탄하늘소',type:'곤충',color:'#7A3A1A',belly:'#7A3A1A',ears:'none',deco:'📡',skill:'큰턱 딱딱',ult:'아마존 거인 하트',fx:'bug',hp:245,atk:38,rar:'전설',aura:'#ff9a5a'},
+ {id:'giant_waterbug',kind:'bug',name:'물장군',type:'곤충',color:'#7A5A30',belly:'#7A5A30',ears:'none',deco:'💧',skill:'물속 포옹',ult:'연못의 장군 하트',fx:'bug',hp:230,atk:39,rar:'전설',aura:'#7ad0ff'},
+ {id:'king_mantis',kind:'bug',name:'왕사마귀',type:'곤충',color:'#5AB83A',belly:'#5AB83A',ears:'none',deco:'👑',skill:'낫팔 인사',ult:'숲의 왕 하트',fx:'bug',hp:230,atk:40,rar:'전설',aura:'#a0ff7a'},
+ {id:'giraffe_stag',kind:'bug',name:'기린톱사슴벌레',type:'곤충',color:'#3A2410',belly:'#3A2410',ears:'none',deco:'🦒',skill:'긴 집게 악수',ult:'기린 집게 하트',fx:'bug',hp:240,atk:39,rar:'전설',aura:'#ffc070'},
  {id:'dialga',fuse:true,name:'디아루가',type:'드래곤',color:'#7D9AD8',belly:'#B8C8E8',ears:'none',deco:'💎',skill:'메탈 반짝',ult:'시간의 포효',fx:'dragon',hp:330,atk:48,rar:'전설',aura:'#7ff0ff'},
  {id:'palkia',fuse:true,name:'펄기아',type:'드래곤',color:'#F2D6EE',belly:'#FF8AC8',ears:'none',deco:'🌀',skill:'물결 춤',ult:'공간의 노래',fx:'dragon',hp:330,atk:48,rar:'전설',aura:'#ff9ad5'},
  {id:'reshiram',fuse:true,name:'레시라무',type:'드래곤',color:'#F4F4F8',belly:'#FFB347',ears:'none',deco:'🔥',skill:'불꽃 날개',ult:'하얀 불꽃 하트',fx:'dragon',hp:340,atk:49,rar:'전설',aura:'#ffd08a'}
@@ -732,6 +780,190 @@ function artKit(u){
   K.blush=(x,y,rx,c)=>`<ellipse cx="${x}" cy="${y}" rx="${rx||5}" ry="${(rx||5)*.55}" fill="${c||'#ff7aa8'}" opacity=".45"/>`;
   return K;
 }
+/* v6.5: 곤충 대도감 — 몸 모양별 그림 틀(BUGA) + 종마다 색·부품만 바꿔서 그림 */
+const BUGA={
+ face(K,x1,x2,y,r,iris,o,sm){return K.eye(x1,y,r,r*1.15,iris)+K.eye(x2,y,r,r*1.15,iris)+(sm===false?'':`<path d="M${(x1+x2)/2-3} ${y+r*1.9} Q${(x1+x2)/2} ${y+r*1.9+2.5} ${(x1+x2)/2+3} ${y+r*1.9}" fill="none" ${K.s(o,1.3)}/>`);},
+ ant2(K,o,x,y,tx,ty,w){return K.M(`<path data-part="antenna" d="M${x} ${y} Q${(x+tx)/2-4} ${(y+ty)/2} ${tx} ${ty}" fill="none" stroke="${o}" stroke-width="${w||2}" stroke-linecap="round"/><circle cx="${tx}" cy="${ty}" r="2.2" fill="${o}"/>`);},
+ beetle(K,p){const o=p.o||'#1a0e06',F=K.f('b'),lc=p.leg||o,rx=p.rx||22;let pre='',horn='',deco='';
+  if(p.horn==='herc')horn=`<path data-part="horn" d="M43 42 Q36 20 46 2 Q50 -3 54 2 Q64 20 57 42Z" fill="#1d1410" ${K.s(o,1.8)}/><g fill="#d8c070"><circle cx="46" cy="14" r="1.6"/><circle cx="54" cy="14" r="1.6"/><circle cx="45" cy="24" r="1.6"/><circle cx="55" cy="24" r="1.6"/></g><path d="M47 42 Q46 32 50 26 Q54 32 53 42Z" fill="#3a2a18" ${K.s(o,1.4)}/>`;
+  if(p.horn==='atlas')horn=K.M(`<path data-part="horn" d="M36 58 Q18 46 24 20 Q28 30 31 36 Q34 48 42 54Z" fill="#1a1a10" ${K.s(o,1.6)}/>`)+`<path d="M47 40 Q45 26 50 14 Q55 26 53 40Z" fill="#1a1a10" ${K.s(o,1.6)}/>`;
+  if(p.horn==='small')horn=`<path data-part="horn" d="M47 40 Q46 30 50 24 Q54 30 53 40Z" fill="${p.h}" ${K.s(o,1.4)}/>`;
+  if(p.horn==='dung'){pre=`<g data-part="dung-ball"><circle cx="80" cy="84" r="15" fill="#8a5a2a" ${K.s('#4a2a0a',2)}/><g fill="#6a4018"><circle cx="74" cy="80" r="2.2"/><circle cx="84" cy="90" r="2.6"/><circle cx="86" cy="78" r="1.8"/></g>${K.hl(76,76,4,2.4,-20,.35)}</g>`;horn=`<path data-part="rake" d="M36 46 L34 38 L41 41 L45 34 L50 39 L55 34 L59 41 L66 38 L64 46Z" fill="#1d1410" ${K.s(o,1.4)}/>`;}
+  if(p.rim)deco+=`<ellipse cx="50" cy="74" rx="${rx-2}" ry="20" fill="none" stroke="${p.rim}" stroke-width="3"/>`;
+  if(p.spots)deco+=K.M(`<g data-part="spots" fill="${p.sc||'#fff'}">${p.spots.map(s=>`<circle cx="${s[0]}" cy="${s[1]}" r="${s[2]}"/>`).join('')}</g>`);
+  if(p.patch)deco+=K.M(`<path data-part="patch" d="M48 58 Q34 58 32 70 Q40 72 48 66Z M48 78 Q34 78 32 88 Q42 92 48 86Z" fill="${p.patch}"/>`);
+  if(p.puff)deco+=`<g data-part="puff" fill="#f4f4ff" opacity=".9" ${K.s('#c8c8e0',1.2)}><circle cx="50" cy="101" r="5"/><circle cx="42" cy="103" r="4"/><circle cx="58" cy="103" r="4.4"/></g>`;
+  const jaw=p.jaw?K.M(`<path data-part="jaw" d="M44 54 Q36 60 40 66" fill="none" stroke="${p.jaw}" stroke-width="2.6" stroke-linecap="round"/>`):'';
+  const er=p.er||3.2;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(28)}${pre}
+  ${K.M(`<path data-part="legs" d="M34 66 Q22 64 16 72 M33 76 Q20 78 14 88 M36 84 Q26 90 24 98" fill="none" stroke="${lc}" stroke-width="3" stroke-linecap="round"/>`)}
+  ${p.oar?K.M(`<path data-part="oar" d="M32 84 Q16 88 4 98" fill="none" stroke="${lc}" stroke-width="5" stroke-linecap="round"/><path d="M24 88 l-3 -5 M16 92 l-3 -5 M10 95 l-3 -5" stroke="${lc}" stroke-width="1.4"/>`):''}
+  <ellipse data-part="shell" cx="50" cy="74" rx="${rx}" ry="22" fill="${F}" ${K.s(o)}/>${p.split===false?'':`<path d="M50 54 L50 96" stroke="${o}" stroke-width="2"/>`}${deco}${K.hl(40,64,7,4,-25,p.shine||.55)}${K.hl(60,64,4,2.6,-25,(p.shine||.55)*.7)}
+  ${jaw}${horn}<ellipse data-part="head" cx="50" cy="46" rx="15" ry="11" fill="${p.h}" ${K.s(o)}/>${p.ant?BUGA.ant2(K,o,44,38,32,24):''}
+  ${BUGA.face(K,42,58,47,er,p.iris||'#3a1a08',o,true)}${K.blush(37,54,3)}${K.blush(63,54,3)}`;},
+ stag(K,p){const o=p.o||'#14080a',F=K.f('b'),s=p.ms||1;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(28)}
+  ${K.M(`<path data-part="legs" d="M33 68 Q21 64 14 72 M32 78 Q19 80 13 90 M35 86 Q25 92 23 99" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`)}
+  ${K.M(`<g transform="translate(46 40) scale(${p.mw||1} ${s}) translate(-46 -40)"><path data-part="mandible" d="M44 38 Q34 30 30 16 Q28 8 34 4 Q34 12 38 16 Q38 10 42 8 Q40 16 42 22 Q46 30 48 38Z" fill="${p.mc}" ${K.s(o,1.6)}/>${p.teeth?`<path d="M33 24 l-3 1 M34 30 l-3 2" stroke="${p.teeth}" stroke-width="1.6" stroke-linecap="round"/>`:''}</g>`)}
+  <ellipse data-part="shell" cx="50" cy="76" rx="20" ry="21" fill="${F}" ${K.s(o)}/><path d="M50 56 L50 97" stroke="${o}" stroke-width="2"/>${p.spots?K.M(`<g fill="${p.sc}">${p.spots.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}"/>`).join('')}</g>`):''}${K.hl(41,66,6,4,-25,.5)}
+  <ellipse data-part="head" cx="50" cy="47" rx="16" ry="10" fill="${p.h}" ${K.s(o)}/>
+  ${BUGA.face(K,42,58,47,3,p.iris||'#2a120a',o,true)}`;},
+ longhorn(K,p){const o=p.o||'#1a0e06',F=K.f('b'),rx=p.rx||22;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(26)}
+  ${K.M(`<path data-part="legs" d="M34 70 Q22 68 16 76 M33 80 Q20 82 14 92 M36 88 Q28 94 26 99" fill="none" stroke="${p.leg||o}" stroke-width="2.8" stroke-linecap="round"/>`)}
+  ${K.M(`<path data-part="antenna" d="M44 44 Q30 ${p.al?20:30} 22 ${p.al?2:14} Q18 ${p.al?-4:8} ${p.al?6:10} ${p.al?-2:8}" fill="none" stroke="${p.ac||'#3a2410'}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${p.dash||'5 2.4'}"/>`)}
+  ${p.jaw?K.M(`<path data-part="jaw" d="M45 36 Q36 30 36 22 Q40 26 46 28Z" fill="${p.jaw}" ${K.s(o,1.4)}/>`):''}
+  <path data-part="shell" d="M50 52 Q${50+rx} 52 ${50+rx} 74 Q${50+rx} 98 50 98 Q${50-rx} 98 ${50-rx} 74 Q${50-rx} 52 50 52Z" fill="${F}" ${K.s(o)}/><path d="M50 54 L50 98" stroke="${o}" stroke-width="2"/>
+  ${p.spots?K.M(`<g data-part="spots" fill="${p.sc}" opacity=".9">${p.spots.map(q=>`<ellipse cx="${q[0]}" cy="${q[1]}" rx="${q[2]}" ry="${q[2]*.75}"/>`).join('')}</g>`):''}${K.hl(38,60,5,3,-25,.4)}
+  <ellipse data-part="head" cx="50" cy="44" rx="${p.big?15:12}" ry="${p.big?11:9}" fill="${p.h}" ${K.s(o)}/>
+  ${BUGA.face(K,44,56,44,2.8,p.iris||'#1a0e06',o,true)}`;},
+ wasp(K,p){const o=p.o||'#2a1a00',fat=p.fat,ar=fat?19:13;
+  return `<defs>${K.rg('b',p.abd[0],p.abd[1],p.abd[2])}<clipPath id="${K.u}ab"><ellipse cx="50" cy="80" rx="${ar}" ry="17"/></clipPath></defs>${K.sh(24)}
+  ${K.M(`<g data-part="wing" fill="${p.wing||'#e6f6ff'}" opacity="${p.wop||.82}" ${K.s(p.wo||'#7aa8c8',1.3)}><ellipse cx="32" cy="48" rx="${fat?12:9}" ry="21" transform="rotate(-38 32 48)"/><ellipse cx="34" cy="62" rx="7" ry="14" transform="rotate(-64 34 62)"/></g>`)}
+  ${K.M(`<path data-part="legs" d="M44 62 Q34 70 32 82 M45 66 Q38 80 40 94" fill="none" stroke="${p.leg||o}" stroke-width="2.6" stroke-linecap="round"/>`)}
+  ${fat?'':`<path data-part="stinger" d="M50 101 L47 94 L53 94Z" fill="#1d1720"/>`}
+  <ellipse data-part="abdomen" cx="50" cy="80" rx="${ar}" ry="17" fill="${K.f('b')}" ${K.s(o)}/>
+  <g clip-path="url(#${K.u}ab)" fill="${p.band}">${(p.bands||[72,82,92]).map(y=>`<rect x="28" y="${y}" width="44" height="${p.bw||5}"/>`).join('')}</g><ellipse cx="50" cy="80" rx="${ar}" ry="17" fill="none" ${K.s(o)}/>${K.hl(42,72,5,3,-20,.45)}
+  <ellipse data-part="thorax" cx="50" cy="58" rx="${fat?15:11}" ry="${fat?11:9}" fill="${p.th}" ${K.s(o,1.8)}/>${fat?`<g fill="${p.th}" ${K.s(o,1)}><circle cx="38" cy="54" r="3"/><circle cx="62" cy="54" r="3"/><circle cx="50" cy="48" r="3"/></g>`:''}
+  ${BUGA.ant2(K,o,46,30,34,14)}
+  <circle data-part="head" cx="50" cy="38" r="${p.hr||13}" fill="${p.head}" ${K.s(o)}/>${K.hl(45,32,4,2.4,-20,.5)}
+  ${BUGA.face(K,44,56,38,p.er||3.2,p.iris||'#2a1a00',o,true)}${p.jaw?`<path d="M45 47 L50 50 L55 47" fill="none" stroke="${p.jaw}" stroke-width="1.6"/>`:''}${K.blush(39,44,2.6)}${K.blush(61,44,2.6)}`;},
+ spider(K,p){const o=p.o||'#1d1410',lc=p.lc||o,lw=p.lw||3,F=K.f('b');let pat='';
+  if(p.pat==='bands')pat=`<g clip-path="url(#${K.u}ab)" fill="${p.p1}">${[64,72,80,88].map(y=>`<rect x="28" y="${y}" width="44" height="4"/>`).join('')}</g>`;
+  if(p.pat==='chev')pat=`<path d="M50 62 L50 92" stroke="${p.p1}" stroke-width="5" stroke-linecap="round"/><path d="M42 70 L50 76 L58 70 M42 80 L50 86 L58 80" fill="none" stroke="${p.p1}" stroke-width="2.4"/>`;
+  if(p.pat==='joro')pat=`<g clip-path="url(#${K.u}ab)"><rect x="28" y="66" width="44" height="5" fill="${p.p1}"/><rect x="28" y="78" width="44" height="5" fill="${p.p1}"/><circle cx="50" cy="91" r="4" fill="#e8262a"/></g>`;
+  if(p.pat==='dots')pat=K.M(`<g fill="${p.p1}"><circle cx="44" cy="70" r="2.6"/><circle cx="42" cy="80" r="2.2"/><path d="M40 88 Q50 92 60 88" fill="none" stroke="${p.p1}" stroke-width="2.4"/></g>`);
+  const hair=p.hair?`stroke-dasharray="1.4 2.2"`:'';
+  const legs=`<g data-part="legs" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M42 48 Q24 30 16 40 L8 30 M40 52 Q22 44 10 54 L2 50 M40 58 Q20 60 10 74 L4 80 M42 62 Q26 72 20 90 L16 98" stroke="${lc}" stroke-width="${lw}"/>${p.hair?`<path d="M42 48 Q24 30 16 40 L8 30 M40 52 Q22 44 10 54 L2 50 M40 58 Q20 60 10 74 L4 80 M42 62 Q26 72 20 90 L16 98" stroke="${p.hc||'#c89a6a'}" stroke-width="${lw+3}" ${hair}/>`:''}${p.knee?`<g fill="${p.knee}"><circle cx="16" cy="40" r="2"/><circle cx="10" cy="54" r="2"/><circle cx="10" cy="74" r="2"/><circle cx="20" cy="90" r="2"/></g>`:''}</g>`;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}<clipPath id="${K.u}ab"><ellipse cx="50" cy="76" rx="${p.ar||20}" ry="${p.ary||17}"/></clipPath></defs>${K.sh(30)}
+  ${K.M(legs)}
+  <ellipse data-part="abdomen" cx="50" cy="76" rx="${p.ar||20}" ry="${p.ary||17}" fill="${F}" ${K.s(o)}/>${pat}${p.hair?`<ellipse cx="50" cy="76" rx="${(p.ar||20)+1.5}" ry="${(p.ary||17)+1.5}" fill="none" stroke="${p.hc||'#c89a6a'}" stroke-width="3" ${hair}/>`:''}${K.hl(42,68,6,3.4,-20,.4)}
+  <ellipse data-part="head" cx="50" cy="52" rx="${p.hr||14}" ry="${(p.hr||14)*.85}" fill="${p.h}" ${K.s(o)}/>${p.hair?`<ellipse cx="50" cy="52" rx="${(p.hr||14)+1.5}" ry="${(p.hr||14)*.85+1.5}" fill="none" stroke="${p.hc||'#c89a6a'}" stroke-width="2.6" ${hair}/>`:''}
+  <g data-part="mini-eyes" fill="#1d1720"><circle cx="45" cy="${p.big?40:44}" r="1.6"/><circle cx="55" cy="${p.big?40:44}" r="1.6"/><circle cx="41" cy="${p.big?43:46}" r="1.3"/><circle cx="59" cy="${p.big?43:46}" r="1.3"/></g>
+  ${BUGA.face(K,44,56,52,p.big?5.2:3.2,p.iris||'#4a2a1a',o,false)}
+  ${K.M(`<path data-part="fang" d="M46 ${p.big?60:59} Q45 ${p.big?65:64} 47.5 ${p.big?66:65}" fill="none" stroke="${p.fang||'#3a1a0a'}" stroke-width="2.4" stroke-linecap="round"/>`)}${K.blush(39,57,2.6)}${K.blush(61,57,2.6)}`;},
+ scorpion(K,p){const o=p.o||'#14100a',F=K.f('b'),c=p.c[1];
+  const tail=[[54,92,7],[66,95,6.6],[78,90,6.2],[86,78,5.8],[86,64,5.4],[80,52,5]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}" fill="${F}" ${K.s(o,1.8)}/>`).join('');
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(32)}
+  <g data-part="tail">${tail}<path data-part="stinger" d="M80 48 Q78 34 66 32 Q72 38 72 46Z" fill="${p.st||'#d0a030'}" ${K.s(o,1.6)}/></g>
+  ${K.M(`<path data-part="legs" d="M40 70 Q28 70 22 78 M40 76 Q28 80 24 90 M42 82 Q32 88 30 98" fill="none" stroke="${p.leg||c}" stroke-width="3" stroke-linecap="round"/>`)}
+  ${K.M(`<g data-part="claw">${K.tube('M41 60 Q30 58 24 46',c,4.6,o)}<path d="M24 48 Q8 46 6 30 Q10 22 20 26 Q16 32 18 37 Q22 32 28 34 Q30 44 24 48Z" fill="${F}" ${K.s(o,1.8)}/>${K.hl(12,32,3,2,-30,.45)}</g>`)}
+  <ellipse data-part="body" cx="50" cy="72" rx="15" ry="20" fill="${F}" ${K.s(o)}/><path d="M37 66 Q50 70 63 66 M36 76 Q50 80 64 76 M38 85 Q50 89 62 85" fill="none" stroke="${o}" stroke-width="1.4" opacity=".7"/>${K.hl(44,64,4,3,-20,.45)}
+  <ellipse data-part="head" cx="50" cy="54" rx="13" ry="9" fill="${p.h||F}" ${K.s(o)}/>
+  ${BUGA.face(K,45,55,53,2.8,p.iris||'#1d1720',o,true)}${K.blush(40,58,2.4)}${K.blush(60,58,2.4)}`;},
+ centipede(K,p){const o=p.o||'#1a0a06',n=11,pts=[];
+  for(let i=0;i<n;i++){const t=i/(n-1);pts.push([50+17*Math.sin(t*Math.PI*1.8+.3),97-t*62]);}
+  let segs='';for(let i=0;i<n-1;i++){const [x,y]=pts[i];segs+=`<path d="M${x-7} ${y} l-9 ${i%2?3:-3} M${x+7} ${y} l9 ${i%2?3:-3}" stroke="${p.lc}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="${x}" cy="${y}" rx="9" ry="6" fill="${i%2?p.c1:p.c2}" ${K.s(o,1.6)}/>`;}
+  const [hx,hy]=pts[n-1];
+  return `${K.sh(26)}<g data-part="body">${segs}</g>
+  <g data-part="antenna" fill="none" stroke="${p.lc}" stroke-width="2.2" stroke-linecap="round"><path d="M${hx-4} ${hy-8} Q${hx-12} ${hy-20} ${hx-22} ${hy-24}"/><path d="M${hx+4} ${hy-8} Q${hx+12} ${hy-20} ${hx+22} ${hy-24}"/></g>
+  <path data-part="fang" d="M${hx-6} ${hy+6} Q${hx-9} ${hy+13} ${hx-3} ${hy+14} M${hx+6} ${hy+6} Q${hx+9} ${hy+13} ${hx+3} ${hy+14}" fill="none" stroke="${p.fang||'#e8b040'}" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse data-part="head" cx="${hx}" cy="${hy}" rx="12" ry="10" fill="${p.h}" ${K.s(o)}/>${K.hl(hx-4,hy-4,3.4,2,-20,.5)}
+  ${BUGA.face(K,hx-5,hx+5,hy,2.6,p.iris||'#1d1720',o,false)}`;},
+ mantis(K,p){const o=p.o||'#1f5a1a',F=K.f('b'),a=p.arm||1;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(22)}
+  ${p.wing?`<g data-part="wing" fill="${p.wing}" opacity=".75" ${K.s(o,1.2)}><path d="M46 58 Q30 74 34 96 Q44 90 48 74Z"/><path d="M54 58 Q70 74 66 96 Q56 90 52 74Z"/></g>`:''}
+  <g data-part="legs" fill="none" stroke="${p.c[2]}" stroke-width="3" stroke-linecap="round"><path d="M44 76 Q34 84 30 98"/><path d="M56 76 Q66 84 70 98"/><path d="M46 84 Q42 92 40 99"/><path d="M54 84 Q58 92 60 99"/></g>
+  <ellipse data-part="abdomen" cx="50" cy="82" rx="${p.ab||10}" ry="14" fill="${F}" ${K.s(o)}/>
+  <path data-part="thorax" d="M46 72 L45 46 Q50 42 55 46 L54 72Z" fill="${F}" ${K.s(o,1.8)}/>
+  ${K.M(`<g transform="translate(46 50) scale(${a}) translate(-46 -50)"><path data-part="arm" d="M46 52 Q34 50 32 40 Q38 36 44 42 Q40 46 46 48" fill="${F}" ${K.s(o,1.8)}/><path d="M33 40 L30 36 M36 38 L34 34" stroke="${o}" stroke-width="1.4"/></g>`)}
+  <path data-part="head" d="M34 26 L66 26 L50 46Z" fill="${F}" ${K.s(o)}/>${p.crown?`<path d="M42 26 L44 18 L48 24 L50 16 L52 24 L56 18 L58 26Z" fill="${p.crown}" ${K.s(o,1.2)}/>`:''}
+  <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M44 26 Q36 12 30 6"/><path d="M56 26 Q64 12 70 6"/></g>
+  <circle cx="37" cy="28" r="5" fill="${p.eye||'#e8ffb0'}" ${K.s(o,1.4)}/><circle cx="63" cy="28" r="5" fill="${p.eye||'#e8ffb0'}" ${K.s(o,1.4)}/><circle cx="38" cy="29" r="2" fill="#1d1720"/><circle cx="62" cy="29" r="2" fill="#1d1720"/>
+  <path d="M47 36 Q50 38 53 36" fill="none" ${K.s(o,1.3)}/>`;},
+ dragonfly(K,p){const o=p.o||'#14304a',sc=p.sz||1;
+  const w=`<g data-part="wing" fill="${p.wing||'#e8f6ff'}" opacity=".85" ${K.s(p.wo||'#6a9ac0',1.4)}><path d="M48 44 Q26 30 ${2-8*(sc-1)} 34 Q8 44 46 48Z"/><path d="M48 52 Q28 54 ${6-8*(sc-1)} 66 Q20 70 47 56Z"/>${p.tip?`<path d="M${6-8*(sc-1)} 35 Q4 40 10 42 L12 36Z M${10-8*(sc-1)} 64 Q10 68 16 67 L14 62Z" fill="${p.tip}" opacity=".8" stroke="none"/>`:''}</g>`;
+  return `${K.sh(14)}${K.M(w)}
+  <path data-part="tail" d="M47 56 L46 96 Q50 100 54 96 L53 56Z" fill="${p.body}" ${K.s(o,1.6)}/><g data-part="tail-bands" stroke="${p.band||o}" stroke-width="${p.bw||1.6}"><path d="M46 66 h8 M46 74 h8 M46 82 h8 M46 90 h8"/></g>
+  <ellipse data-part="thorax" cx="50" cy="48" rx="7.4" ry="10" fill="${p.th}" ${K.s(o,1.8)}/>${p.thb?`<path d="M45 44 L55 44 M44.5 50 L55.5 50" stroke="${p.thb}" stroke-width="2"/>`:''}
+  <g data-part="big-eyes"><circle cx="43" cy="34" r="8" fill="${p.eye}" ${K.s(o,1.6)}/><circle cx="57" cy="34" r="8" fill="${p.eye}" ${K.s(o,1.6)}/>${K.hl(41,31,3,2,-20,.7)}${K.hl(55,31,3,2,-20,.7)}<circle cx="44" cy="35" r="2.4" fill="#1d1720"/><circle cx="56" cy="35" r="2.4" fill="#1d1720"/></g>
+  <path d="M47 42 Q50 44 53 42" fill="none" ${K.s(o,1.3)}/>`;},
+ butterfly(K,p){const o=p.o||'#1d1720';
+  const up=p.moth?'M48 50 Q32 22 10 26 Q2 40 14 54 Q30 58 48 55Z':'M48 50 Q30 18 8 20 Q0 36 12 52 Q28 58 48 54Z',lo=p.moth?'M48 56 Q28 58 18 72 Q22 86 36 84 Q46 76 48 60Z':'M48 56 Q26 58 16 74 Q22 90 36 86 Q46 78 48 60Z';
+  let extra='';
+  if(p.veins)extra+=`<path d="M46 52 Q30 36 14 30 M46 53 Q28 46 8 40 M46 54 Q28 54 14 50 M47 60 Q34 66 22 74 M47 62 Q40 72 34 82" fill="none" stroke="${p.veins}" stroke-width="2"/>`;
+  if(p.border)extra+=`<path d="${up}" fill="none" stroke="${p.border}" stroke-width="4.4"/><path d="${lo}" fill="none" stroke="${p.border}" stroke-width="4.4"/>`;
+  if(p.dots)extra+=`<g fill="${p.dots}">${[[12,30],[7,40],[12,48],[20,78],[28,85],[18,70]].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="1.5"/>`).join('')}</g>`;
+  if(p.spots)extra+=`<g fill="${p.sc||o}">${p.spots.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="${q[2]}"/>`).join('')}</g>`;
+  const ant=p.moth?K.M(`<path data-part="antenna" d="M48 38 Q40 24 34 20" fill="none" stroke="${o}" stroke-width="1.6"/><path d="M46 34 l-4 1 M43 30 l-4 0 M40 26 l-4 -1" stroke="${o}" stroke-width="1.2"/>`):`<g data-part="antenna" fill="none" stroke="${o}" stroke-width="2" stroke-linecap="round"><path d="M48 38 Q42 26 38 20"/><path d="M52 38 Q58 26 62 20"/></g><circle cx="38" cy="20" r="2.2" fill="${o}"/><circle cx="62" cy="20" r="2.2" fill="${o}"/>`;
+  return `${K.sh(18)}${K.M(`<g data-part="wing"><path d="${up}" fill="${p.w1}" ${K.s(o,2)}/><path d="${lo}" fill="${p.w2||p.w1}" ${K.s(o,2)}/>${extra}<path d="${up}" fill="none" ${K.s(o,2)}/><path d="${lo}" fill="none" ${K.s(o,2)}/></g>`)}
+  <ellipse data-part="body" cx="50" cy="62" rx="${p.moth?7:4.6}" ry="${p.moth?20:24}" fill="${p.body||'#1d1720'}" ${p.moth?K.s('#c8b8a0',1.4):''}/>${ant}
+  <circle data-part="head" cx="50" cy="40" r="${p.moth?8:6.4}" fill="${p.head||'#1d1720'}" ${p.moth?K.s('#c8b8a0',1.4):''}/>${BUGA.face(K,47,53,40,1.8,null,p.moth?'#5a4a3a':'#fff',false)}`;},
+ ant(K,p){const o=p.o||'#2a0a04',F=K.f('b'),hr=p.big?16:13;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(34)}
+  ${p.leaf?`<g data-part="leaf"><path d="M60 40 Q74 18 96 22 Q90 44 66 48Z" fill="#5fc24a" ${K.s('#1f6a1a',1.6)}/></g>`:''}
+  <g data-part="legs" fill="none" stroke="${o}" stroke-width="2.6" stroke-linecap="round"><path d="M44 74 L36 96"/><path d="M50 74 L50 98"/><path d="M56 74 L64 96"/>${p.leaf?'<path d="M48 66 Q56 54 62 46"/>':''}</g>
+  <ellipse data-part="abdomen" cx="74" cy="76" rx="16" ry="13" fill="${F}" ${K.s(o)}/>${p.band?`<path d="M66 66 Q70 76 66 86 M74 64 Q78 76 74 88" fill="none" stroke="${p.band}" stroke-width="2"/>`:''}${K.hl(70,70,5,2.6,-20,.45)}
+  <ellipse data-part="thorax" cx="50" cy="72" rx="9" ry="7" fill="${F}" ${K.s(o,1.8)}/>
+  ${p.big?`<g data-part="mandible" fill="${p.c[2]}" ${K.s(o,1.6)}><path d="M18 72 Q6 74 4 84 Q12 80 20 78Z"/><path d="M24 76 Q16 86 20 94 Q24 86 28 79Z"/></g>`:''}
+  <circle data-part="head" cx="28" cy="64" r="${hr}" fill="${F}" ${K.s(o)}/>${K.hl(24,58,4,2.4,-20,.45)}
+  <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M24 ${64-hr+2} Q20 40 12 36"/><path d="M32 ${64-hr+2} Q34 40 42 34"/></g>
+  ${BUGA.face(K,24,33,64,3,'#2a0a04',o,true)}`;},
+ hopper(K,p){const o=p.o||'#2f6a12',F=K.f('b');const L=p.long;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(32)}
+  <path data-part="hind-leg" d="M58 70 Q76 44 90 56 Q86 64 78 66 L94 96" fill="none" stroke="${p.c[2]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g data-part="legs" fill="none" stroke="${p.c[2]}" stroke-width="3" stroke-linecap="round"><path d="M34 78 L28 96"/><path d="M44 80 L44 97"/></g>
+  <path data-part="body" d="M20 66 Q22 56 36 56 L${L?90:80} 64 Q${L?98:90} 70 ${L?90:80} 78 L36 82 Q20 80 20 66Z" fill="${F}" ${K.s(o)}/>
+  <path data-part="wing" d="M38 60 L${L?90:84} 66 Q${L?84:78} 72 40 72Z" fill="${p.wing||p.c[2]}" opacity=".9" ${K.s(o,1.4)}/>
+  <g data-part="antenna" fill="none" stroke="${o}" stroke-width="${p.thin?1.2:1.8}" stroke-linecap="round">${p.antL?'<path d="M18 58 Q10 20 40 -2"/><path d="M22 58 Q24 20 66 2"/>':'<path d="M22 58 Q18 36 30 22"/><path d="M26 58 Q26 38 40 26"/>'}</g>
+  ${L?`<path data-part="head" d="M36 58 Q24 54 6 64 Q24 78 36 76Z" fill="${F}" ${K.s(o)}/>${K.eye(22,63,3,3.6,'#3a5a12')}<path d="M10 66 Q12 68 15 67" fill="none" ${K.s(o,1.3)}/>`:`<ellipse data-part="head" cx="24" cy="66" rx="12" ry="12" fill="${F}" ${K.s(o)}/>${K.hl(20,60,4,2.4,-20,.5)}${K.eye(22,64,3.4,4,'#3a5a12')}<path d="M16 72 Q19 74.5 22 72" fill="none" ${K.s(o,1.3)}/>`}${K.blush(28,72,2.6)}`;},
+ shield(K,p){const o=p.o||'#1a1a0a',F=K.f('b');let body,legs,front='',extra='';
+  if(p.form==='stink'){body='M50 44 L72 52 Q78 76 50 98 Q22 76 28 52Z';extra=`<path d="M38 54 L62 54 L50 78Z" fill="${p.c[2]}" opacity=".55"/>`;}
+  else if(p.form==='water'){body='M50 40 Q78 44 76 74 Q72 98 50 98 Q28 98 24 74 Q22 44 50 40Z';extra=`<path d="M50 50 L50 96 M34 60 Q50 66 66 60" fill="none" stroke="${o}" stroke-width="1.6" opacity=".6"/>`;front=K.M(`<g data-part="claw">${K.tube('M38 48 Q22 44 16 26',p.c[1],5,o)}<path d="M16 26 Q18 18 26 20" fill="none" stroke="${o}" stroke-width="2.6" stroke-linecap="round"/></g>`);}
+  else{body='M50 46 Q76 48 76 74 Q74 98 50 98 Q26 98 24 74 Q24 48 50 46Z';extra=`<path d="M50 46 Q76 48 76 74 Q74 98 50 98 Q26 98 24 74 Q24 48 50 46Z" fill="none" stroke="${p.rim}" stroke-width="3"/><path d="M50 50 L50 97" stroke="${o}" stroke-width="1.6"/>`;}
+  legs=K.M(`<path data-part="legs" d="M30 62 Q20 62 16 70 M28 74 Q16 78 12 88" fill="none" stroke="${p.c[2]}" stroke-width="3" stroke-linecap="round"/>${p.oar?`<path d="M30 86 Q14 90 2 99" fill="none" stroke="${p.c[2]}" stroke-width="5" stroke-linecap="round"/><path d="M22 90 l-3 -5 M14 94 l-3 -5" stroke="${p.c[2]}" stroke-width="1.4"/>`:''}`);
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${p.ripple?`<g fill="none" stroke="#8acaf0" stroke-width="2" opacity=".8"><ellipse cx="50" cy="99" rx="44" ry="5"/><ellipse cx="50" cy="99" rx="30" ry="3"/></g>`:K.sh(28)}${p.bub?`<g fill="#dff4ff" ${K.s('#8acaf0',1.2)}><circle cx="84" cy="30" r="4"/><circle cx="90" cy="20" r="2.6"/><circle cx="80" cy="16" r="2"/></g>`:''}
+  ${legs}${front}<path data-part="body" d="${body}" fill="${F}" ${K.s(o)}/>${extra}${K.hl(40,62,6,3.4,-25,.45)}
+  <path data-part="head" d="M40 ${p.form==='stink'?48:44} Q40 32 50 32 Q60 32 60 ${p.form==='stink'?48:44}Z" fill="${p.h}" ${K.s(o)}/>${BUGA.ant2(K,o,45,34,34,20,1.8)}
+  ${BUGA.face(K,45,55,40,2.6,p.iris||'#1d1720',o,false)}${K.blush(40,46,2.4)}${K.blush(60,46,2.4)}`;},
+ strider(K,p){const o=p.o||'#1a1a2a';
+  return `<g fill="none" stroke="#8acaf0" stroke-width="1.8" opacity=".8">${[[0,46],[100,46],[6,96],[94,96]].map(q=>`<ellipse cx="${q[0]}" cy="${q[1]+2}" rx="9" ry="2.6"/>`).join('')}</g>
+  ${K.M(`<path data-part="legs" d="M46 46 Q38 38 34 32 M45 56 Q20 48 0 46 M46 68 Q26 82 6 96" fill="none" stroke="${p.c}" stroke-width="2.2" stroke-linecap="round"/>`)}
+  <ellipse data-part="body" cx="50" cy="62" rx="6.4" ry="22" fill="${p.c}" ${K.s(o,1.8)}/>${K.hl(48,56,2,6,0,.4)}
+  <circle data-part="head" cx="50" cy="38" r="8" fill="${p.c}" ${K.s(o,1.8)}/>${BUGA.ant2(K,o,47,31,40,20,1.6)}${BUGA.face(K,46.5,53.5,38,2.2,null,'#fff',false)}`;},
+ cicada(K,p){const o=p.o||'#1a2a14',F=K.f('b');
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(26)}
+  ${K.M(`<g data-part="wing"><path d="M46 48 Q24 50 12 78 Q16 96 34 92 Q46 80 48 56Z" fill="#eef8ff" opacity=".78" ${K.s('#5a7a5a',1.6)}/><path d="M44 54 Q30 64 22 86 M46 58 Q38 72 34 90" fill="none" stroke="#5a7a5a" stroke-width="1.2"/></g>`)}
+  ${K.M(`<path data-part="legs" d="M40 66 Q30 70 28 80 M42 74 Q34 82 34 92" fill="none" stroke="${p.c[2]}" stroke-width="2.6" stroke-linecap="round"/>`)}
+  <ellipse data-part="body" cx="50" cy="68" rx="13" ry="22" fill="${F}" ${K.s(o)}/><path d="M40 70 Q50 74 60 70 M41 78 Q50 82 59 78 M43 86 Q50 89 57 86" fill="none" stroke="${o}" stroke-width="1.3" opacity=".6"/>
+  <ellipse data-part="head" cx="50" cy="44" rx="18" ry="10" fill="${F}" ${K.s(o)}/>${p.mark?`<path d="M44 40 L50 46 L56 40" fill="none" stroke="${p.mark}" stroke-width="2.4"/>`:''}
+  ${K.eye(33,42,4.4,5,'#7a4a2a')}${K.eye(67,42,4.4,5,'#7a4a2a')}<path d="M46 50 Q50 52.5 54 50" fill="none" ${K.s(o,1.3)}/>${K.blush(40,49,2.4)}${K.blush(60,49,2.4)}`;},
+ fly(K,p){const o=p.o||'#1d1720',F=K.f('b'),hv=p.hover;
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}<clipPath id="${K.u}ab"><ellipse cx="50" cy="${hv?78:80}" rx="${hv?14:8}" ry="${hv?15:20}"/></clipPath></defs>${K.sh(20)}
+  ${K.M(`<g data-part="wing" fill="#eef6ff" opacity=".8" ${K.s('#7a9ab8',1.3)}><ellipse cx="${hv?32:30}" cy="58" rx="7" ry="${hv?17:22}" transform="rotate(-${hv?50:28} ${hv?32:30} 58)"/></g>`)}
+  ${K.M(`<path data-part="legs" d="M44 60 Q34 68 32 80 M45 66 Q38 80 40 94" fill="none" stroke="${p.leg||o}" stroke-width="2.4" stroke-linecap="round"/>`)}
+  <ellipse data-part="abdomen" cx="50" cy="${hv?78:80}" rx="${hv?14:8}" ry="${hv?15:20}" fill="${F}" ${K.s(o)}/>${p.band?`<g clip-path="url(#${K.u}ab)" fill="${p.band}">${[70,80,90].map(y=>`<rect x="30" y="${y}" width="40" height="4.4"/>`).join('')}</g><ellipse cx="50" cy="78" rx="14" ry="15" fill="none" ${K.s(o)}/>`:''}
+  <ellipse data-part="thorax" cx="50" cy="56" rx="11" ry="10" fill="${p.th}" ${K.s(o,1.8)}/>${p.hair?`<ellipse cx="50" cy="56" rx="12.5" ry="11.5" fill="none" stroke="${p.hair}" stroke-width="2.6" stroke-dasharray="1.4 2"/>`:''}
+  <circle data-part="head" cx="50" cy="38" r="10" fill="${p.head||p.th}" ${K.s(o)}/>
+  <g data-part="big-eyes"><ellipse cx="42" cy="36" rx="7" ry="8.4" fill="${p.eye}" ${K.s(o,1.6)}/><ellipse cx="58" cy="36" rx="7" ry="8.4" fill="${p.eye}" ${K.s(o,1.6)}/>${K.hl(40,32,2.6,1.8,-20,.7)}${K.hl(56,32,2.6,1.8,-20,.7)}<circle cx="43" cy="37" r="2.2" fill="#1d1720"/><circle cx="57" cy="37" r="2.2" fill="#1d1720"/></g>
+  ${p.beard?`<path d="M45 46 Q50 52 55 46" fill="${p.beard}" ${K.s(o,1)}/>`:`<path d="M47 45 Q50 47 53 45" fill="none" ${K.s(o,1.3)}/>`}`;},
+ antlion(K,p){const o=p.o||'#3a2410',F=K.f('b');
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs><path data-part="sand-pit" d="M-6 100 Q50 62 106 100Z" fill="#f2d79a" ${K.s('#c8a860',1.6)}/><g fill="#d8b878"><circle cx="20" cy="94" r="1.6"/><circle cx="80" cy="92" r="1.6"/><circle cx="64" cy="96" r="1.4"/></g>
+  ${K.M(`<path data-part="legs" d="M36 74 Q26 74 22 82 M38 82 Q30 88 28 96" fill="none" stroke="${p.c[2]}" stroke-width="2.6" stroke-linecap="round"/>`)}
+  <ellipse data-part="body" cx="50" cy="76" rx="19" ry="16" fill="${F}" ${K.s(o)}/><ellipse cx="50" cy="76" rx="20.5" ry="17.5" fill="none" stroke="${p.c[0]}" stroke-width="2.4" stroke-dasharray="1.2 2.4"/>${K.M(`<g fill="${p.c[2]}"><circle cx="42" cy="72" r="2"/><circle cx="40" cy="82" r="2"/></g>`)}
+  ${K.M(`<g data-part="jaw"><path d="M44 52 Q28 44 30 24 Q34 36 42 44" fill="${p.jaw||'#a0602a'}" ${K.s(o,1.6)}/><path d="M33 36 l-3 0 M35 42 l-3 1" stroke="${o}" stroke-width="1.4"/></g>`)}
+  <ellipse data-part="head" cx="50" cy="56" rx="11" ry="8" fill="${p.c[1]}" ${K.s(o)}/>${BUGA.face(K,45,55,55,2.4,null,o,false)}`;},
+ stick(K,p){const o=p.o||'#3a2a10';
+  return `${K.sh(30)}<g data-part="legs" fill="none" stroke="${p.c}" stroke-width="2" stroke-linecap="round"><path d="M38 70 L20 66 L8 72"/><path d="M42 64 L54 84 L50 98"/><path d="M52 50 L36 40 L28 46"/><path d="M56 46 L72 56 L80 52"/><path d="M30 80 L20 92 L22 99"/><path d="M34 76 L48 94"/></g>
+  ${K.tube('M20 94 L78 26',p.c,7,o,'body')}<path d="M30 82 l4 3 M42 68 l4 3 M54 54 l4 3" stroke="${o}" stroke-width="1.4"/>
+  <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.6" stroke-linecap="round"><path d="M82 20 Q90 8 102 4"/><path d="M80 18 Q80 6 90 -4"/></g>
+  <circle data-part="head" cx="80" cy="24" r="7" fill="${p.c}" ${K.s(o,1.8)}/>${BUGA.face(K,77,83,23,1.8,null,o,false)}`;},
+ pillbug(K,p){const o=p.o||'#2a2a34',F=K.f('b');
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(32)}
+  <g data-part="legs" stroke="${o}" stroke-width="2.2" stroke-linecap="round">${[30,38,46,54,62,70].map(x=>`<path d="M${x} 94 l${x<50?-2:2} 6"/>`).join('')}</g>
+  <path data-part="shell" d="M14 94 Q14 40 50 38 Q86 40 86 94Z" fill="${F}" ${K.s(o)}/>
+  <g fill="none" stroke="${o}" stroke-width="1.6" opacity=".7">${[48,58,68,78].map(y=>`<path d="M${16+(94-y)*0.12} ${y+4} Q50 ${y-10} ${84-(94-y)*0.12} ${y+4}"/>`).join('')}</g>${K.hl(36,50,8,4,-20,.45)}
+  <ellipse data-part="head" cx="50" cy="86" rx="15" ry="9" fill="${p.c[1]}" ${K.s(o)}/>${BUGA.ant2(K,o,44,80,30,72,1.8)}
+  ${BUGA.face(K,45,55,85,2.4,null,o,false)}${K.blush(39,90,2.4)}${K.blush(61,90,2.4)}`;},
+ mole(K,p){const o=p.o||'#3a2410',F=K.f('b');
+  return `<defs>${K.rg('b',p.c[0],p.c[1],p.c[2])}</defs>${K.sh(32)}
+  <g data-part="legs" fill="none" stroke="${p.c[2]}" stroke-width="3" stroke-linecap="round"><path d="M58 82 L54 98"/><path d="M70 82 L74 98"/><path d="M82 76 Q92 84 98 98"/></g>
+  <path data-part="cerci" d="M84 66 Q96 60 104 64 M84 70 Q96 70 104 74" fill="none" stroke="${o}" stroke-width="1.6"/>
+  <ellipse data-part="body" cx="62" cy="72" rx="24" ry="14" fill="${F}" ${K.s(o)}/><ellipse cx="62" cy="72" rx="25.5" ry="15.5" fill="none" stroke="${p.c[0]}" stroke-width="2" stroke-dasharray="1.2 2.4"/>
+  <g data-part="shovel"><path d="M30 80 Q18 84 12 94" fill="none" stroke="${p.c[2]}" stroke-width="6" stroke-linecap="round"/><path d="M8 90 l2 8 M12 89 l3 8 M16 89 l4 7" stroke="${o}" stroke-width="2.2" stroke-linecap="round"/></g>
+  <ellipse data-part="head" cx="34" cy="66" rx="15" ry="13" fill="${F}" ${K.s(o)}/>${K.hl(30,60,4,2.4,-20,.4)}<path d="M22 58 Q12 46 4 44" fill="none" stroke="${o}" stroke-width="1.6"/>
+  ${BUGA.face(K,27,37,65,2.8,null,o,true)}`;}
+};
 const ART={
  pikachu:K=>{const o='#7a4a0a',Y=K.f('b');return `<defs>${K.rg('b','#fff6b0','#ffd52e','#e3a600')}</defs>${K.sh(26)}
  <g data-part="tail-bolt"><path d="M60 86 L70 74 L66 70 L80 58 L76 54 L92 38 L100 46 L86 58 L90 62 L76 74 L80 78 L66 92Z" fill="${Y}" ${K.s(o)}/><path d="M60 86 L65 80 L73 85 L66 92Z" fill="#8a5424" ${K.s(o,1.6)}/></g>
@@ -1330,6 +1562,54 @@ const ART={
  ${K.eye(45,30,3,3.4,'#2a7bd5')}${K.eye(56,30,3,3.4,'#2a7bd5')}${K.blush(40,36,3)}${K.blush(61,36,3)}
  <path d="M47 36 Q50.5 38.5 54 36" fill="none" ${K.s(o,1.4)}/>`;}
 };
+const BUG_ART65={
+ soldier_ant:K=>BUGA.ant(K,{"c":["#c87a5a","#7a2a14","#3a0a04"],"big":1}),
+ fire_ant:K=>BUGA.ant(K,{"c":["#ffa070","#e8501a","#8a2a0a"],"band":"#8a2a0a"}),
+ water_strider:K=>BUGA.strider(K,{"c":"#3a3a4a"}),
+ long_head_hopper:K=>BUGA.hopper(K,{"c":["#e8ffb0","#8ad848","#4a9a20"],"wing":"#a8e870","long":1}),
+ katydid:K=>BUGA.hopper(K,{"c":["#d8ffa0","#5ac83a","#2a8a1a"],"wing":"#7ad85a","antL":1,"thin":1}),
+ cicada:K=>BUGA.cicada(K,{"c":["#8ab070","#3a5a2a","#1a2a10"],"mark":"#e8c040"}),
+ citrus_longhorn:K=>BUGA.longhorn(K,{"c":["#4a4a5a","#1d1d26","#0a0a10"],"h":"#1d1d26","spots":[[40,62,3],[36,74,3.4],[42,86,3],[34,90,2.4]],"sc":"#fff","ac":"#7a8aa8","dash":"6 3","al":1}),
+ antlion:K=>BUGA.antlion(K,{"c":["#c8a070","#8a6a40","#5a3a18"]}),
+ diving_beetle:K=>BUGA.shield(K,{"form":"dive","c":["#6a8a5a","#2a3a20","#0a140a"],"rim":"#e8c040","h":"#2a3a20","oar":1,"bub":1}),
+ chafer:K=>BUGA.beetle(K,{"c":["#c0ffa0","#3ac85a","#0a6a3a"],"h":"#1a8a4a","shine":0.9,"iris":"#0a3a1a"}),
+ stink_bug:K=>BUGA.shield(K,{"form":"stink","c":["#c8e070","#6a9a2a","#3a5a14"],"h":"#5a8a20"}),
+ cabbage_white:K=>BUGA.butterfly(K,{"w1":"#ffffff","w2":"#fffbe8","spots":[[20,34,3.2],[24,44,2.6]],"sc":"#3a3a40","body":"#3a3a40","head":"#3a3a40","o":"#8a8a90"}),
+ monarch:K=>BUGA.butterfly(K,{"w1":"#ff9a1a","w2":"#ffb040","veins":"#1d1720","border":"#1d1720","dots":"#fff"}),
+ red_dragonfly:K=>BUGA.dragonfly(K,{"body":"#e8261a","th":"#c8261a","eye":"#ff6a4a","band":"#8a1010","wing":"#fff0ec","tip":"#c88a6a"}),
+ hoverfly:K=>BUGA.fly(K,{"hover":1,"c":["#fff080","#ffcc1c","#c08a00"],"band":"#1d1720","th":"#5a4a20","head":"#5a4a20","eye":"#c8402a"}),
+ stick_insect:K=>BUGA.stick(K,{"c":"#8a9a4a"}),
+ pill_bug:K=>BUGA.pillbug(K,{"c":["#9a9aaa","#5a5a6a","#2a2a34"]}),
+ silk_moth:K=>BUGA.butterfly(K,{"moth":1,"w1":"#fbf6ea","w2":"#f2ead6","body":"#fbf6ea","head":"#fbf6ea","o":"#a89a80","veins":"#d8ccb0"}),
+ mole_cricket:K=>BUGA.mole(K,{"c":["#d8a870","#8a5a2a","#4a2a10"]}),
+ king_stag:K=>BUGA.stag(K,{"c":["#6a6a7a","#24242e","#0a0a10"],"h":"#1a1a22","mc":"#24242e","mw":1.1,"teeth":"#9a9aaa"}),
+ atlas_beetle:K=>BUGA.beetle(K,{"c":["#8aa060","#3a4a20","#141a08"],"h":"#141a08","horn":"atlas","shine":0.7}),
+ dung_beetle:K=>BUGA.beetle(K,{"c":["#5a5a6a","#24242e","#0a0a10"],"h":"#1d1d26","horn":"dung"}),
+ argiope:K=>BUGA.spider(K,{"c":["#fff7a0","#ffd23b","#a08000"],"pat":"bands","p1":"#1d1720","h":"#e8e8f0","lc":"#3a3020","ary":18,"knee":"#ffd23b"}),
+ wolf_spider:K=>BUGA.spider(K,{"c":["#a08060","#6a4a2a","#3a2410"],"pat":"chev","p1":"#3a2410","h":"#6a4a2a","lc":"#5a3a1a","lw":3.6,"hair":1,"hc":"#a08060"}),
+ joro_spider:K=>BUGA.spider(K,{"c":["#fff07a","#d8c020","#7a6a00"],"pat":"joro","p1":"#2a6a7a","h":"#2a3a4a","lc":"#1d1d26","knee":"#ffd23b","ar":16,"ary":20}),
+ jumping_spider:K=>BUGA.spider(K,{"c":["#5a5a6a","#24242e","#0a0a10"],"pat":"dots","p1":"#fff","h":"#3a3a4a","big":1,"lc":"#2a2a34","hair":1,"hc":"#8a8a9a","iris":"#3a8aff","ar":18,"ary":15}),
+ wasp:K=>BUGA.wasp(K,{"head":"#ffcc1c","th":"#2a1a00","abd":["#fff080","#ffcc1c","#c08a00"],"band":"#1d1720","jaw":"#2a1a00"}),
+ bumblebee:K=>BUGA.wasp(K,{"fat":1,"head":"#5a4632","iris":"#e8a030","th":"#ffcc1c","abd":["#5a5a5a","#2a2a2a","#0a0a0a"],"band":"#ffcc1c","bands":[66,90],"bw":7}),
+ giant_dragonfly:K=>BUGA.dragonfly(K,{"body":"#1d1720","band":"#ffd23b","bw":3,"th":"#2a2a20","thb":"#ffd23b","eye":"#3aa86a","sz":1.12,"wing":"#f4f8e0"}),
+ robber_fly:K=>BUGA.fly(K,{"c":["#c8c8c0","#8a8a80","#4a4a40"],"th":"#6a6a60","head":"#6a6a60","eye":"#7a5a3a","hair":"#d8d0b0","beard":"#f0e8c0"}),
+ ground_beetle:K=>BUGA.beetle(K,{"c":["#a0ff9a","#2a9a6a","#1a3a6a"],"h":"#4a2a8a","rim":"#d04ae0","shine":0.8,"iris":"#2a1a3a","ant":1}),
+ bombardier:K=>BUGA.beetle(K,{"c":["#3a3a40","#1d1d22","#0a0a0e"],"h":"#ff9a2a","patch":"#ffb020","puff":1,"ant":1,"rx":19}),
+ tiger_beetle:K=>BUGA.beetle(K,{"c":["#a0ffb0","#2aa860","#0a5a3a"],"h":"#2a6ad8","spots":[[38,66,2.6],[36,84,2.4]],"sc":"#fff6c0","jaw":"#fff","er":4,"rim":"#ff5a3a","ant":1,"rx":19}),
+ big_centipede:K=>BUGA.centipede(K,{"c1":"#3a2a1a","c2":"#5a3a20","lc":"#ffb020","h":"#c84a1a","fang":"#1d1410"}),
+ giant_hornet:K=>BUGA.wasp(K,{"head":"#ffb020","th":"#3a2410","abd":["#ffe080","#ffb020","#a05a00"],"band":"#2a1a00","wing":"#f4e8c8","er":3.6,"iris":"#3a1a00","jaw":"#2a1a00","hr":14}),
+ tarantula_hawk:K=>BUGA.wasp(K,{"head":"#1a2050","th":"#1a2050","abd":["#4a5a9a","#1a2050","#0a0a20"],"band":"#2a3a7a","bands":[],"wing":"#ff8a2a","wop":0.92,"wo":"#a04a00","iris":"#4a6aff"}),
+ goliath_spider:K=>BUGA.spider(K,{"c":["#c89a6a","#7a4a2a","#3a2010"],"h":"#6a3a1a","lc":"#5a3418","lw":5,"hair":1,"hc":"#c89a6a","ar":22,"ary":19,"iris":"#2a1a0a","fang":"#1a0a00"}),
+ emperor_scorpion:K=>BUGA.scorpion(K,{"c":["#5a6a7a","#1d2a3a","#0a0f18"],"st":"#7a5a2a","iris":"#4ad0ff"}),
+ deathstalker:K=>BUGA.scorpion(K,{"c":["#fff2a0","#e8c040","#a07a10"],"st":"#5a3a10","o":"#5a4010"}),
+ amazon_centipede:K=>BUGA.centipede(K,{"c1":"#c8261a","c2":"#1d1410","lc":"#ffb020","h":"#c8261a","fang":"#1d1410"}),
+ hercules_beetle:K=>BUGA.beetle(K,{"c":["#f4ecb0","#c8b860","#6a5a20"],"h":"#1d1410","horn":"herc","o":"#1a1408","spots":[[40,70,1.6],[36,82,1.8],[42,88,1.4]],"sc":"#4a3a10"}),
+ titan_beetle:K=>BUGA.longhorn(K,{"c":["#c87a4a","#7a3a1a","#3a1408"],"h":"#3a1408","rx":25,"big":1,"jaw":"#1d0a04","ac":"#5a2a10"}),
+ giant_waterbug:K=>BUGA.shield(K,{"form":"water","c":["#c8a070","#7a5a30","#3a2810"],"h":"#5a3a18","ripple":1}),
+ king_mantis:K=>BUGA.mantis(K,{"c":["#e8ffb0","#5ab83a","#2a7a1a"],"arm":1.35,"crown":"#ffd23b","wing":"#b8f0a0","ab":12,"o":"#1a4a10"}),
+ giraffe_stag:K=>BUGA.stag(K,{"c":["#8a6a40","#3a2410","#140a04"],"h":"#2a1808","mc":"#3a2410","ms":1.2,"mw":0.9,"teeth":"#c8a070"}),
+};
+Object.assign(ART,BUG_ART65);
 
 let SVGN=0;
 function monSVG(m){
@@ -1459,10 +1739,12 @@ function camStart(){
 }
 function camStop(){CAM.on=false;cancelAnimationFrame(CAM.raf);swStop();}
 function camMsg(t){const e=$('#camMsg');e.textContent=t;e.style.opacity=1;clearTimeout(CAM.msgT);CAM.msgT=setTimeout(()=>e.style.opacity=0,2600);}
+const BUG_SHARE=0.4; // v6.5: 같은 등급 안에서 곤충이 나올 몫(나머지는 포켓몬)
 function rollMon(diff){
-  const d=DIFF[diff||0],w={일반:70,희귀:26,전설:d.legend},cnt={};
-  CAN_SPAWN.forEach(m=>cnt[m.rar]=(cnt[m.rar]||0)+1);
-  const arr=CAN_SPAWN.map(m=>w[m.rar]/cnt[m.rar]),tot=arr.reduce((a,b)=>a+b,0);
+  const d=DIFF[diff||0],w={일반:70,희귀:26,전설:d.legend},cnt={},key=m=>m.rar+'|'+kindOf(m);
+  CAN_SPAWN.forEach(m=>cnt[key(m)]=(cnt[key(m)]||0)+1);
+  const share=m=>{const o=kindOf(m)==='bug'?'poke':'bug';if(!cnt[m.rar+'|'+o])return 1;return kindOf(m)==='bug'?BUG_SHARE:1-BUG_SHARE;};
+  const arr=CAN_SPAWN.map(m=>w[m.rar]*share(m)/cnt[key(m)]),tot=arr.reduce((a,b)=>a+b,0);
   let r=Math.random()*tot;
   for(let i=0;i<CAN_SPAWN.length;i++){r-=arr[i];if(r<=0)return CAN_SPAWN[i];}
   return CAN_SPAWN[0];
@@ -1861,7 +2143,7 @@ function setDexF(k){DEXF=k;renderDex();}
 function renderDex(){
   const p=P(),n=Object.keys(p.dex).length;
   const nk=k=>MONS.filter(m=>kindOf(m)===k&&p.dex[m.id]).length,tk=k=>MONS.filter(m=>kindOf(m)===k).length;
-  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스 · 레쿠쟈 · 기라티나 · 루기아 · 칠색조를 사진기로 찾아봐! (카드를 누르면 자세히)</small><div style="margin-top:6px;font-size:16px">⚡ 포켓몬 <b>${nk('poke')}</b>/${tk('poke')} · 🐞 곤충 <b>${nk('bug')}</b>/${tk('bug')}</div>${kfBar(DEXF,'setDexF')}<button class="btn v" style="margin-top:6px" onclick="go('fuse')">🔮 카드 합성하러 가기 (25%)</button>`;
+  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스 · 레쿠쟈 · 기라티나 · 루기아 · 칠색조를 사진기로 찾아봐! 🐞 전설 곤충 장수말벌 · 헤라클레스장수풍뎅이 · 골리앗버드이터 · 황제전갈도 숨어 있어! (카드를 누르면 자세히)</small><div style="margin-top:6px;font-size:16px">⚡ 포켓몬 <b>${nk('poke')}</b>/${tk('poke')} · 🐞 곤충 <b>${nk('bug')}</b>/${tk('bug')}</div>${kfBar(DEXF,'setDexF')}<button class="btn v" style="margin-top:6px" onclick="go('fuse')">🔮 카드 합성하러 가기 (25%)</button>`;
   $('#dexGrid').innerHTML=MONS.map((m,i)=>{
     if(!kfOk(m,DEXF)) return '';
     const c=p.dex[m.id]||0,lg=m.rar==='전설'?' lg':'';
@@ -2484,13 +2766,18 @@ const BQ={on:false,done:false,iv:0,tm:[],res:null,q:null,t0:0,deadline:0,lim:0,a
  * 컴퓨터 차례는 화면에 '도전 중'을 보여 주고 AI_QUIZ_ACC 확률로 성공/실패(기존 퀴즈와 같은 공정성). */
 const BRAIN_KINDS=[{k:'memory',n:'🃏 메모리'},{k:'maze',n:'🌀 미로'},{k:'hidden',n:'🔍 숨은그림'},{k:'diff',n:'👀 틀린그림'}];
 const BRAIN_TIME=[45,35,25];
+const BRAIN_XTRA={memory:0,maze:20,hidden:10,diff:10}; // v6.5: 매운맛 퍼즐 추가 시간(초)
+const MAZE_N=[7,9,11];
+const BG_DECOR2=['🌳','🌲','🌿','🌼','🌷','🍄','🪨','🌻','🍀','🌸','🌾','🪵'];
+const BG_COVER=['🌳','🌿','🪨','🌻','🌲','🍀'];
+const BG_PROPS=['🎀','🌸','⭐','💧','🍃','🔸'];
 const BG_DECOR=['🌳','🌲','🌼','🌷','🍄','🪨','🌻','🍀','🌸','🦋'];
 const BG={kind:'',lv:0,st:null};
 const brainLv=()=>B.mode==='ai'?Math.max(0,Math.min(2,SETUP.ai|0)):1;
 const brainName=k=>(BRAIN_KINDS.find(x=>x.k===k)||{n:k}).n;
 function brainBattle(a,k){
   return new Promise(res=>{
-    const kind=SETUP.brain==='mix'?pick(BRAIN_KINDS).k:SETUP.brain,lv=brainLv(),lim=(BRAIN_TIME[lv]+(k===2?5:0))*1000;
+    const kind=SETUP.brain==='mix'?pick(BRAIN_KINDS).k:SETUP.brain,lv=brainLv(),lim=(BRAIN_TIME[lv]+(BRAIN_XTRA[kind]||0)+(k===2?5:0))*1000;
     Object.assign(BQ,{res,on:true,done:false,k,q:null,lim,ai:B.mode==='ai'&&a.side===1,lastSec:-1});
     BQ.t0=Date.now();BQ.deadline=BQ.t0+lim;Object.assign(BG,{kind,lv,st:null});
     const mvName=k===0?`💖 ${a.m.skill}`:k===1?'⚡💖 백만볼트':`🌟 ${a.m.ult}`;
@@ -2566,7 +2853,7 @@ function mazePath(w,N){ // BFS: (0,0) → (N-1,N-1) 칸 목록, 없으면 null
   let k=key(N-1,N-1);if(!prev.has(k))return null;const path=[];while(k!==-1){path.unshift([k%N,Math.floor(k/N)]);k=prev.get(k);}return path;
 }
 function bgMaze(a){
-  const N=[5,6,7][BG.lv];let w,tries=0;do{w=mazeGen(N);tries++;}while(!mazePath(w,N)&&tries<20);
+  const N=MAZE_N[BG.lv];let w,tries=0;do{w=mazeGen(N);tries++;}while(!mazePath(w,N)&&tries<20);
   const goal=pick(CAN_SPAWN.filter(m=>m.id!==a.m.id));
   BG.st={N,w,px:0,py:0,goal,me:a.m,sx:0,sy:0};
   $('#bgHint').innerHTML=`${esc(a.m.name)}${josa(a.m.name,'을','를').slice(a.m.name.length)} 움직여 ${esc(goal.name)}에게 가요! (화살표·밀기·옆 칸 누르기)`;
@@ -2598,50 +2885,66 @@ function bgScatter(n,minD,pad){ // 서로 너무 겹치지 않는 위치(0~1)
   while(pts.length<n)pts.push([pad+Math.random()*(1-2*pad),pad+Math.random()*(1-2*pad)]);
   return pts;
 }
-function bgHidden(){
-  const nt=[3,4,5][BG.lv],nd=[7,10,13][BG.lv],ndec=[8,11,14][BG.lv];
+function bgHidden(){ // v6.5 매운맛: 목표 4/5/6 + 방해꾼 18/22/26 + 나무·덤불·바위·구름, 일부 목표는 작게·반쯤 가림·비슷한 색 위
+  const lv=BG.lv,nt=[4,5,6][lv],nd=[18,22,26][lv],ndec=[16,20,24][lv],ntr=Math.min(nt,2+lv);
   const pool=shuffle(CAN_SPAWN.slice()),targets=pool.slice(0,nt),others=pool.slice(nt,nt+nd);
-  const items=shuffle([...targets.map(m=>({m,t:true})),...others.map(m=>({m,t:false}))]),pts=bgScatter(items.length,0.13,0.07);
-  items.forEach((it,i)=>{it.x=pts[i][0];it.y=pts[i][1];it.s=0.11+Math.random()*0.04;it.r=rnd(-25,25);it.found=false;});
+  const items=shuffle([...targets.map((m,j)=>({m,t:true,trick:j<ntr?['small','cover','camo'][j%3]:''})),...others.map(m=>({m,t:false,trick:Math.random()<0.3?pick(['small','cover','camo']):''}))]);
+  const pts=bgScatter(items.length,0.085,0.05);
+  items.forEach((it,i)=>{it.x=pts[i][0];it.y=pts[i][1];it.s=it.trick==='small'?0.058+Math.random()*0.01:0.085+Math.random()*0.03;it.r=rnd(-30,30);it.fl=Math.random()<0.4;it.found=false;});
   BG.st={items,left:nt,nt};
-  const dec=[...Array(ndec)].map(()=>({e:pick(BG_DECOR),x:Math.random(),y:Math.random(),s:0.07+Math.random()*0.05}));
-  $('#bgHint').innerHTML=`이 친구들을 찾아 눌러요: <span id="bgTargets">${targets.map(m=>`<span class="bgtgt" id="bgt_${m.id}">${monSVG(m)}</span>`).join('')}</span>`;
-  $('#bgArea').innerHTML=`<div class="bgscene">${items.map((it,i)=>`<button class="bgitem" id="bgi${i}" style="left:${(it.x-it.s/2)*100}%;top:${(it.y-it.s*0.8)*100}%;width:${it.s*100}%;transform:rotate(${it.r}deg)" onclick="bgHid(${i})">${monSVG(it.m)}</button>`).join('')}${dec.map(d=>`<span class="bgdec" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s)*100}%;font-size:${d.s*100}cqw">${d.e}</span>`).join('')}</div>`;
+  const dec=[...Array(ndec)].map(()=>({e:pick(BG_DECOR2),x:Math.random(),y:0.25+Math.random()*0.75,s:0.07+Math.random()*0.06}));
+  for(let c=0;c<3;c++)dec.push({e:'☁️',x:0.1+Math.random()*0.8,y:0.08+Math.random()*0.12,s:0.1+Math.random()*0.05});
+  items.forEach(it=>{if(it.trick==='cover')dec.push({e:pick(BG_COVER),x:it.x+(Math.random()<0.5?-1:1)*it.s*0.3,y:it.y+it.s*0.55,s:it.s*1.15});});
+  const spots=[...items.filter(it=>it.trick==='camo').map(it=>({x:it.x,y:it.y,s:it.s,c:it.m.color})),...[...Array([6,8,10][lv])].map(()=>({x:Math.random(),y:0.3+Math.random()*0.65,s:0.08+Math.random()*0.04,c:pick(CAN_SPAWN).color}))]; // 진짜 위장 + 아무도 없는 가짜 얼룩
+  const camo=spots.map(q=>`<span class="bgcamo" style="left:${(q.x-q.s*0.9)*100}%;top:${(q.y-q.s*1.3)*100}%;width:${q.s*180}%;background:radial-gradient(${q.c} 0 50%,transparent 72%)"></span>`).join('');
+  $('#bgHint').innerHTML=`🔍 숨은 친구 ${nt}마리를 찾아 눌러요! <span id="bgTargets">${targets.map(m=>`<span class="bgtgt" id="bgt_${m.id}">${monSVG(m)}</span>`).join('')}</span>`;
+  $('#bgArea').innerHTML=`<div class="bgscene hot">${camo}${items.map((it,i)=>`<button class="bgitem" id="bgi${i}" style="left:${(it.x-it.s/2)*100}%;top:${(it.y-it.s*0.8)*100}%;width:${it.s*100}%;transform:rotate(${it.r}deg)${it.fl?' scaleX(-1)':''}" onclick="bgHid(${i})">${monSVG(it.m)}</button>`).join('')}${dec.map(d=>`<span class="bgdec" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s)*100}%;font-size:${d.s*100}cqw">${d.e}</span>`).join('')}</div>`;
 }
 function bgHid(i){
   const s=BG.st;if(!bgLive()||BG.kind!=='hidden'||!s)return;
   const it=s.items[i],el=$('#bgi'+i);if(!it||it.found)return;
-  if(!it.t){SFX.wrong();el&&anim(el,[{transform:`rotate(${it.r}deg) translateX(0)`},{transform:`rotate(${it.r}deg) translateX(-5px)`},{transform:`rotate(${it.r}deg) translateX(5px)`},{transform:`rotate(${it.r}deg) translateX(0)`}],{duration:220});return;}
+  if(!it.t){SFX.wrong();const f=it.fl?' scaleX(-1)':'';el&&anim(el,[{transform:`rotate(${it.r}deg)${f} translateX(0)`},{transform:`rotate(${it.r}deg)${f} translateX(-5px)`},{transform:`rotate(${it.r}deg)${f} translateX(5px)`},{transform:`rotate(${it.r}deg)${f} translateX(0)`}],{duration:220});return;}
   it.found=true;s.left--;el.classList.add('found');$('#bgt_'+it.m.id)?.classList.add('got');SFX.correct();
   if(s.left===0)bgFinish(true);
 }
 
 /* 👀 틀린그림찾기: 같은 그림 두 장, 오른쪽(아래)에 3/4/5군데 다름(사라짐·색·크기·위치·하나 더) */
-function bgDiff(){
-  const nd=[3,4,5][BG.lv],K=[10,12,14][BG.lv],nm=Math.round(K*0.45);
-  const mons=shuffle(CAN_SPAWN.slice()).slice(0,nm),pts=bgScatter(K+2,0.17,0.09);
-  const base=[...Array(K)].map((_,i)=>({x:pts[i][0],y:pts[i][1],s:0.13+Math.random()*0.04,m:i<nm?mons[i]:null,e:i<nm?null:pick(BG_DECOR)}));
-  const kinds=['gone','color','big','move','extra'],idx=shuffle([...Array(K).keys()]);
-  const diffs=[];
-  for(let j=0;j<nd;j++){const kind=kinds[j%kinds.length];
-    if(kind==='extra'){const p=pts[K+(diffs.filter(d=>d.kind==='extra').length%2)];diffs.push({kind,x:p[0],y:p[1],x2:p[0],y2:p[1],s:0.14,e:pick(BG_DECOR),found:false});}
-    else{const i=idx.pop(),b=base[i],d={kind,i,x:b.x,y:b.y,x2:b.x,y2:b.y,s:b.s,found:false};
-      if(kind==='move'){d.x2=Math.min(0.88,Math.max(0.12,b.x+(b.x>0.5?-0.12:0.12)));d.y2=b.y;}
-      diffs.push(d);}}
-  BG.st={base,diffs,left:nd,nd};
+const vivid=hex=>{const v=parseInt(hex.slice(1),16),r=(v>>16)/255,g=(v>>8&255)/255,b=(v&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx>0.35&&(mx-mn)/mx>0.45;};
+function bgDiff(){ // v6.5 매운맛: 다른 곳 5/6/7, 요소 18/21/25개, 미묘한 차이(색조·좌우 반전·소품·크기·위치) 위주
+  const lv=BG.lv,nd=[5,6,7][lv],K=[18,21,25][lv],nm=Math.round(K*0.55);
+  const mons=shuffle(CAN_SPAWN.slice()).slice(0,nm),pts=bgScatter(K+2,0.115,0.07);
+  const base=[...Array(K)].map((_,i)=>({x:pts[i][0],y:pts[i][1],s:0.095+Math.random()*0.03,m:i<nm?mons[i]:null,e:i<nm?null:pick(BG_DECOR2),r:(Math.random()<0.5?-1:1)*rnd(10,20),prop:Math.random()<0.35?pick(BG_PROPS):null}));
+  const subtle=['color','flip','prop','unprop','big','move'],kinds=[...shuffle(subtle.slice()),...shuffle(['color','flip','prop','gone'])].slice(0,nd);
+  const used=new Set(),diffs=[];let ex=0;
+  const take=ok=>{const c=shuffle([...Array(K).keys()]).find(i=>!used.has(i)&&ok(base[i]));if(c!==undefined)used.add(c);return c;};
+  for(let kind of kinds){
+    if(kind==='extra'){const p=pts[K+(ex++%2)];diffs.push({kind,x:p[0],y:p[1],x2:p[0],y2:p[1],s:0.11,e:pick(BG_DECOR2),found:false});continue;}
+    let i;
+    if(kind==='color')i=take(b=>b.m?vivid(b.m.color):true);
+    else if(kind==='unprop'){i=take(b=>!!b.prop);if(i===undefined)kind='prop';}
+    if(kind==='prop')i=take(b=>!b.prop);
+    if(i===undefined)i=take(()=>true);
+    if(i===undefined)continue;
+    const b=base[i],d={kind,i,x:b.x,y:b.y,x2:b.x,y2:b.y,s:b.s,found:false};
+    if(kind==='move'){d.x2=Math.min(0.9,Math.max(0.1,b.x+(b.x>0.5?-0.07:0.07)));d.y2=b.y;}
+    if(kind==='prop')d.p=pick(BG_PROPS);
+    if(kind==='color')d.h=rnd(60,90);
+    diffs.push(d);
+  }
+  BG.st={base,diffs,left:diffs.length,nd:diffs.length};
   const itemHTML=(b,side)=>{const d=diffs.find(q=>q.i!==undefined&&base[q.i]===b),R=side==='R';
-    let x=b.x,y=b.y,s=b.s,st='';
-    if(R&&d){if(d.kind==='gone')return '';if(d.kind==='color')st='filter:hue-rotate(150deg) saturate(1.6);';if(d.kind==='big')s=b.s*1.55;if(d.kind==='move'){x=d.x2;y=d.y2;}}
-    return `<span class="bgdi" style="left:${(x-s/2)*100}%;top:${(y-s/2)*100}%;width:${s*100}%;height:${s*133}%;${st}">${b.m?monSVG(b.m):`<span class="bgemo">${b.e}</span>`}</span>`;};
-  const panel=side=>`<div class="bgpanel" id="bgp${side}" onpointerdown="bgDiffTap(event,'${side}')">${base.map(b=>itemHTML(b,side)).join('')}${side==='R'?diffs.filter(d=>d.kind==='extra').map(d=>`<span class="bgdi" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s/2)*100}%;width:${d.s*100}%;height:${d.s*133}%"><span class="bgemo">${d.e}</span></span>`).join(''):''}</div>`;
-  $('#bgHint').textContent=`두 그림에서 다른 곳 ${nd}군데를 찾아 눌러요! (0/${nd})`;
+    let x=b.x,y=b.y,s=b.s,st='',tf=`rotate(${b.r}deg)`,prop=b.prop;
+    if(R&&d){if(d.kind==='gone')return '';if(d.kind==='color')st=`filter:hue-rotate(${d.h}deg) saturate(1.3);`;if(d.kind==='big')s=b.s*1.3;if(d.kind==='move'){x=d.x2;y=d.y2;}if(d.kind==='flip')tf+=' scaleX(-1)';if(d.kind==='prop')prop=d.p;if(d.kind==='unprop')prop=null;}
+    return `<span class="bgdi" style="left:${(x-s/2)*100}%;top:${(y-s/2)*100}%;width:${s*100}%;height:${s*133}%;transform:${tf};${st}">${b.m?monSVG(b.m):`<span class="bgemo" style="font-size:${s*68}cqw">${b.e}</span>`}${prop?`<span class="bgprop" style="font-size:${s*32}cqw">${prop}</span>`:''}</span>`;};
+  const panel=side=>`<div class="bgpanel" id="bgp${side}" onpointerdown="bgDiffTap(event,'${side}')">${base.map(b=>itemHTML(b,side)).join('')}${side==='R'?diffs.filter(d=>d.kind==='extra').map(d=>`<span class="bgdi" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s/2)*100}%;width:${d.s*100}%;height:${d.s*133}%"><span class="bgemo" style="font-size:${d.s*68}cqw">${d.e}</span></span>`).join(''):''}</div>`;
+  $('#bgHint').textContent=`👀 두 그림에서 다른 곳 ${BG.st.nd}군데를 찾아 눌러요! 아주 살짝 달라요! (0/${BG.st.nd})`;
   $('#bgArea').innerHTML=`<div class="bgpanels">${panel('L')}${panel('R')}</div>`;
 }
 function bgDiffAt(fx,fy,side){ // 화면 비율(0~1) 좌표로 다른 곳 찾기 (테스트에서도 사용)
   const s=BG.st;if(!bgLive()||BG.kind!=='diff'||!s)return null;
   let hit=null,bd=1e9;
   for(const d of s.diffs){if(d.found)continue;const cs=side==='R'?[[d.x2,d.y2],[d.x,d.y]]:[[d.x,d.y],[d.x2,d.y2]];
-    for(const [x,y] of cs){const dist=Math.hypot(fx-x,(fy-y)*0.75);if(dist<=Math.max(0.09,d.s*0.7)&&dist<bd){bd=dist;hit=d;}}}
+    for(const [x,y] of cs){const dist=Math.hypot(fx-x,(fy-y)*0.75);if(dist<=Math.max(0.08,d.s*0.75)&&dist<bd){bd=dist;hit=d;}}}
   if(!hit){SFX.wrong();for(const p of ['L','R']){const pn=$('#bgp'+p);if(!pn)continue;const m=document.createElement('span');m.className='bgx';m.textContent='✖';m.style.left=fx*100+'%';m.style.top=fy*100+'%';pn.appendChild(m);setTimeout(()=>m.remove(),500);}return false;}
   hit.found=true;s.left--;SFX.correct();
   for(const [p,x,y] of [['L',hit.x,hit.y],['R',hit.x2,hit.y2]]){const pn=$('#bgp'+p);if(!pn)continue;const c=document.createElement('span');c.className='bgcirc';c.style.left=x*100+'%';c.style.top=y*100+'%';c.style.width=c.style.height=Math.max(0.16,hit.s*1.5)*100+'%';pn.appendChild(c);}
