@@ -436,7 +436,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v5'; // v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6'; // v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -451,7 +451,7 @@ function anim(el,kf,opt){
 }
 
 /* ============ 데이터: 속성 · 등급 · 포켓몬 27종 ============ */
-const TYPES={전기:{e:'⚡',c:'#e0a800'},불:{e:'🔥',c:'#ff6a1a'},물:{e:'💧',c:'#2f7fd0'},풀:{e:'🌿',c:'#2f9e5e'},에스퍼:{e:'🔮',c:'#b25be0'},드래곤:{e:'🐉',c:'#6a5acd'},노말:{e:'⭐',c:'#a08a6a'},고스트:{e:'👻',c:'#6b4fa8'},격투:{e:'🥊',c:'#d0553a'},페어리:{e:'🧚',c:'#ff5fa2'},얼음:{e:'❄️',c:'#2fb3d8'},땅:{e:'⛰️',c:'#b0793d'},신:{e:'👑',c:'#d4a017'}};
+const TYPES={전기:{e:'⚡',c:'#e0a800'},불:{e:'🔥',c:'#ff6a1a'},물:{e:'💧',c:'#2f7fd0'},풀:{e:'🌿',c:'#2f9e5e'},에스퍼:{e:'🔮',c:'#b25be0'},드래곤:{e:'🐉',c:'#6a5acd'},노말:{e:'⭐',c:'#a08a6a'},고스트:{e:'👻',c:'#6b4fa8'},격투:{e:'🥊',c:'#d0553a'},페어리:{e:'🧚',c:'#ff5fa2'},얼음:{e:'❄️',c:'#2fb3d8'},땅:{e:'⛰️',c:'#b0793d'},신:{e:'👑',c:'#d4a017'},악:{e:'🌙',c:'#4a4a6a'},곤충:{e:'🐞',c:'#4f9a2a'}};
 const RAR={일반:{c:'#7cc444'},희귀:{c:'#3a95ef'},전설:{c:'#ff9d00'}};
 const MONS=[
  {id:'pikachu',name:'피카츄',type:'전기',color:'#FFD93B',belly:'#FFE98A',ears:'pika',cheek:'#ff5a5a',deco:'⚡',skill:'전광석화',ult:'볼트태클',fx:'thunder',hp:100,atk:18,rar:'일반'},
@@ -480,9 +480,41 @@ const MONS=[
  {id:'ditto',name:'메타몽',type:'노말',color:'#C79BE0',belly:'#C79BE0',ears:'none',body:'blob',dot:true,deco:'✨',skill:'변신',ult:'흉내내기',fx:'normal',hp:100,atk:15,rar:'일반'},
  {id:'mew',name:'뮤',type:'에스퍼',color:'#FFB6D5',belly:'#FFD6E8',ears:'round',tail:true,eye:'#2a7bd5',deco:'💗',skill:'사이코키네시스',ult:'오리진 사이코키네시스',fx:'mew',hp:260,atk:40,rar:'전설',aura:'#ff9ad5'},
  {id:'mewtwo',name:'뮤츠',type:'에스퍼',color:'#D9CBEE',belly:'#9C6FD0',ears:'nub',tail:true,tailc:'#9C6FD0',eye:'#7a2fb8',deco:'🔮',skill:'사이코커터',ult:'사이코브레이크',fx:'psybreak',hp:300,atk:46,rar:'전설',aura:'#b07aff'},
- {id:'arceus',name:'아르세우스',type:'신',color:'#F4F1E1',belly:'#DCD5BA',ears:'arceus',eye:'#2a9d4a',deco:'👑',skill:'신속',ult:'심판의뭉치',fx:'judgment',hp:340,atk:50,rar:'전설',aura:'#ffd700'}
+ {id:'arceus',name:'아르세우스',type:'신',color:'#F4F1E1',belly:'#DCD5BA',ears:'arceus',eye:'#2a9d4a',deco:'👑',skill:'신속',ult:'심판의뭉치',fx:'judgment',hp:340,atk:50,rar:'전설',aura:'#ffd700'},
+ {id:'piplup',name:'팽도리',type:'물',color:'#4A9BE8',belly:'#ffffff',ears:'none',deco:'🐧',skill:'거품',ult:'버블광선',fx:'water',hp:105,atk:16,rar:'일반'},
+ {id:'chikorita',name:'치코리타',type:'풀',color:'#BFEA95',belly:'#BFEA95',ears:'none',deco:'🍃',skill:'잎날가르기',ult:'꽃보라',fx:'grass',hp:105,atk:15,rar:'일반'},
+ {id:'cyndaquil',name:'브케인',type:'불',color:'#3A5A80',belly:'#FFF1C0',ears:'none',deco:'🔥',skill:'불꽃세례',ult:'화염바퀴',fx:'fire',hp:100,atk:17,rar:'일반'},
+ {id:'totodile',name:'리아코',type:'물',color:'#56B0E8',belly:'#FFF1A8',ears:'none',deco:'🐊',skill:'물대포',ult:'아쿠아테일',fx:'water',hp:105,atk:17,rar:'일반'},
+ {id:'umbreon',name:'블래키',type:'악',color:'#2E2E3C',belly:'#2E2E3C',ears:'none',deco:'🌙',skill:'달빛 안기',ult:'문라이트',fx:'ghost',hp:145,atk:26,rar:'희귀'},
+ {id:'espeon',name:'에브이',type:'에스퍼',color:'#D8A8EA',belly:'#D8A8EA',ears:'none',deco:'🔮',skill:'염동력',ult:'사이코키네시스',fx:'fairy',hp:140,atk:26,rar:'희귀'},
+ {id:'vaporeon',name:'샤미드',type:'물',color:'#80CDF0',belly:'#FFF6DC',ears:'none',deco:'💧',skill:'물대포',ult:'하이드로펌프',fx:'water',hp:165,atk:24,rar:'희귀'},
+ {id:'jolteon',name:'쥬피썬더',type:'전기',color:'#FFD93B',belly:'#FFFDF2',ears:'none',deco:'⚡',skill:'전기쇼크',ult:'10만볼트',fx:'thunder',hp:135,atk:28,rar:'희귀'},
+ {id:'flareon',name:'부스터',type:'불',color:'#FF8A3D',belly:'#FFF1C8',ears:'none',deco:'🔥',skill:'불꽃세례',ult:'플레어드라이브',fx:'fire',hp:140,atk:28,rar:'희귀'},
+ {id:'mimikyu',name:'따라큐',type:'고스트',color:'#F2D24A',belly:'#F2D24A',ears:'none',deco:'🎭',skill:'따라하기',ult:'치근거리기',fx:'ghost',hp:140,atk:25,rar:'희귀'},
+ {id:'garchomp',name:'한카리아스',type:'드래곤',color:'#3A4AA8',belly:'#E0402A',ears:'none',deco:'🦈',skill:'드래곤크루',ult:'스케일샷',fx:'dragon',hp:175,atk:31,rar:'희귀'},
+ {id:'rayquaza',name:'레쿠쟈',type:'드래곤',color:'#2FBF6A',belly:'#2FBF6A',ears:'none',deco:'🐲',skill:'드래곤에너지',ult:'화룡점정',fx:'dragon',hp:320,atk:48,rar:'전설',aura:'#5fe08a'},
+ {id:'giratina',name:'기라티나',type:'고스트',color:'#A8A8B8',belly:'#E8C040',ears:'none',deco:'🌀',skill:'섀도다이브',ult:'반전의 하트',fx:'ghost',hp:330,atk:47,rar:'전설',aura:'#c89bff'},
+ {id:'lugia',name:'루기아',type:'에스퍼',color:'#EEF2FF',belly:'#4A7AD8',ears:'none',deco:'🌊',skill:'에어로블라스트',ult:'바다의 노래',fx:'water',hp:310,atk:45,rar:'전설',aura:'#9fd8ff'},
+ {id:'hooh',name:'칠색조',type:'불',color:'#FF7A3A',belly:'#FFF6DC',ears:'none',deco:'🌈',skill:'성스러운불꽃',ult:'무지개 날개',fx:'fire',hp:310,atk:46,rar:'전설',aura:'#ffb347'},
+ {id:'rhinobeetle',kind:'bug',name:'장수풍뎅이',type:'곤충',color:'#9A5420',belly:'#9A5420',ears:'none',deco:'🪲',skill:'뿔로 번쩍',ult:'왕뿔 하트',fx:'bug',hp:150,atk:27,rar:'희귀'},
+ {id:'stagbeetle',kind:'bug',name:'사슴벌레',type:'곤충',color:'#4A2418',belly:'#4A2418',ears:'none',deco:'🪲',skill:'집게 악수',ult:'집게 하트',fx:'bug',hp:145,atk:27,rar:'희귀'},
+ {id:'longhorn',kind:'bug',name:'장수하늘소',type:'곤충',color:'#5A3A1A',belly:'#5A3A1A',ears:'none',deco:'📡',skill:'더듬이 인사',ult:'숲속 탐험',fx:'bug',hp:150,atk:26,rar:'희귀'},
+ {id:'ladybug',kind:'bug',name:'무당벌레',type:'곤충',color:'#E8262A',belly:'#E8262A',ears:'none',deco:'🐞',skill:'점박이 인사',ult:'행운 점점',fx:'bug',hp:95,atk:15,rar:'일반'},
+ {id:'bee',kind:'bug',name:'꿀벌',type:'곤충',color:'#FFCC1C',belly:'#FFCC1C',ears:'none',deco:'🐝',skill:'꿀 선물',ult:'꽃가루 춤',fx:'bug',hp:95,atk:16,rar:'일반'},
+ {id:'swallowtail',kind:'bug',name:'호랑나비',type:'곤충',color:'#FFE066',belly:'#FFE066',ears:'none',deco:'🦋',skill:'날갯짓',ult:'나비 춤',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'dragonfly',kind:'bug',name:'왕잠자리',type:'곤충',color:'#2FA8A0',belly:'#2FA8A0',ears:'none',deco:'💨',skill:'빙글 비행',ult:'하늘 비행쇼',fx:'bug',hp:100,atk:17,rar:'일반'},
+ {id:'mantis',kind:'bug',name:'사마귀',type:'곤충',color:'#86D85A',belly:'#86D85A',ears:'none',deco:'🙏',skill:'두 손 모으기',ult:'초록 인사',fx:'bug',hp:105,atk:17,rar:'일반'},
+ {id:'grasshopper',kind:'bug',name:'메뚜기',type:'곤충',color:'#9AD848',belly:'#9AD848',ears:'none',deco:'🦗',skill:'폴짝 뛰기',ult:'초원 점프',fx:'bug',hp:100,atk:16,rar:'일반'},
+ {id:'firefly',kind:'bug',name:'반딧불이',type:'곤충',color:'#FFF36A',belly:'#FFF36A',ears:'none',deco:'✨',skill:'반짝 불빛',ult:'밤하늘 등불',fx:'bug',hp:95,atk:15,rar:'일반'},
+ {id:'cricket',kind:'bug',name:'귀뚜라미',type:'곤충',color:'#8A5A24',belly:'#8A5A24',ears:'none',deco:'🎵',skill:'귀뚤 노래',ult:'가을 합창',fx:'bug',hp:95,atk:15,rar:'일반'},
+ {id:'ant',kind:'bug',name:'개미',type:'곤충',color:'#B03A24',belly:'#B03A24',ears:'none',deco:'🍃',skill:'영차 영차',ult:'개미 행진',fx:'bug',hp:100,atk:16,rar:'일반'}
 ];
 const MON={};MONS.forEach(m=>MON[m.id]=m);
+/* v6: 분류 — kind:'bug' = 곤충 친구, 나머지 = 포켓몬 */
+const kindOf=m=>m.kind==='bug'?'bug':'poke';
+const KF=[['all','🌈 전체'],['poke','⚡ 포켓몬'],['bug','🐞 곤충']];
+const kfBar=(cur,fn)=>`<div class="seg three" style="margin:8px 0">${KF.map(([k,t])=>`<button class="btn sm ${cur===k?'p':'gray'}" onclick="${fn}('${k}')">${t}</button>`).join('')}</div>`;
+const kfOk=(m,f)=>f==='all'||kindOf(m)===f;
 
 /* 아이템 10종 (하트힘/방어/특수 슬롯) — 내부 슬롯 키 atk/def/sp 는 그대로 */
 const ITEMS=[
@@ -936,7 +968,257 @@ const ART={
  <path d="M30 9 Q45 8 46 20 Q46 31 36 33 Q24 33 23 22 Q23 11 30 9Z" fill="${W}" ${K.s(o)}/>
  <path d="M33 12 Q35 22 32 31" fill="none" stroke="#9a9686" stroke-width="2"/>
  <g data-part="green-eyes"><ellipse cx="28.6" cy="20.4" rx="3.2" ry="2.5" fill="#2fc46a" ${K.s('#0e5a2a',1)}/><circle cx="28.8" cy="20.4" r="1.1" fill="#e0203a"/><ellipse cx="40.4" cy="20.4" rx="3.2" ry="2.5" fill="#2fc46a" ${K.s('#0e5a2a',1)}/><circle cx="40.2" cy="20.4" r="1.1" fill="#e0203a"/></g>
- <path d="M31 27.4 Q34.5 29 38 27.4" fill="none" ${K.s(o,1.3)}/>`;}
+ <path d="M31 27.4 Q34.5 29 38 27.4" fill="none" ${K.s(o,1.3)}/>`;},
+ umbreon:K=>{const o='#14141f',F=K.f('b');return `<defs>${K.rg('b','#62627a','#2e2e3c','#16161e')}</defs>${K.sh(26)}
+ <g data-part="tail"><path d="M64 84 Q92 88 95 64 Q97 50 86 46 Q86 62 76 66 Q67 70 62 78Z" fill="${F}" ${K.s(o)}/><path d="M87 52 Q91 58 89 65" fill="none" stroke="#ffd23b" stroke-width="3.2" stroke-linecap="round"/></g>
+ <ellipse data-part="body" cx="50" cy="78" rx="20" ry="15" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="35" y="84" width="9" height="13" rx="4.5" fill="${F}" ${K.s(o,1.8)}/><rect x="56" y="84" width="9" height="13" rx="4.5" fill="${F}" ${K.s(o,1.8)}/><path d="M36.5 90 h6 M57.5 90 h6" stroke="#ffd23b" stroke-width="2.4"/></g>
+ ${K.M(`<g data-part="ear"><path d="M34 36 Q15 20 13 -3 Q32 7 45 29Z" fill="${F}" ${K.s(o)}/><path d="M20 9 Q25 16 31 21" fill="none" stroke="#ffd23b" stroke-width="3.2" stroke-linecap="round"/></g>`)}
+ <circle data-part="head" cx="50" cy="48" r="22" fill="${F}" ${K.s(o)}/>${K.hl(40,37,7,3.4,-20,.22)}
+ <circle data-part="ring" cx="50" cy="35" r="4.6" fill="none" stroke="#ffd23b" stroke-width="2.8"/>
+ ${K.eye(41,50,4.6,5.6,'#e0213a')}${K.eye(59,50,4.6,5.6,'#e0213a')}
+ <path d="M46.5 60 Q50 63 53.5 60" fill="none" ${K.s('#08080c',1.5)}/>`;},
+
+ espeon:K=>{const o='#6a3a8a',F=K.f('b');return `<defs>${K.rg('b','#f8e8ff','#d8a8ea','#b07ad0')}</defs>${K.sh(26)}
+ <g data-part="tail"><path d="M64 82 Q88 82 93 60 Q89 70 80 70 Q94 58 88 44 Q83 62 69 70Z" fill="${F}" ${K.s(o)}/></g>
+ <ellipse data-part="body" cx="50" cy="78" rx="19" ry="15" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="36" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/><rect x="56" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/></g>
+ ${K.M(`<g data-part="ear"><path d="M33 37 Q9 28 4 2 Q28 5 45 28Z" fill="${F}" ${K.s(o)}/><path d="M30 32 Q14 23 11 9 Q25 12 39 27Z" fill="#9a62c4" opacity=".55"/></g>`)}
+ <circle data-part="head" cx="50" cy="49" r="21" fill="${F}" ${K.s(o)}/>${K.hl(40,39,7,3.4,-20,.4)}
+ <g data-part="gem"><circle cx="50" cy="35" r="3.8" fill="#ff3b5c" ${K.s('#a01030',1.2)}/>${K.hl(48.8,33.8,1.3,1,0,.85)}</g>
+ ${K.eye(41.5,51,4.4,5.4,'#8a3ab8')}${K.eye(58.5,51,4.4,5.4,'#8a3ab8')}${K.blush(35,58,4)}${K.blush(65,58,4)}
+ <path d="M47 60.5 Q50 63 53 60.5" fill="none" ${K.s('#5a2a6a',1.4)}/>`;},
+
+ vaporeon:K=>{const o='#1b5a85',F=K.f('b');return `<defs>${K.rg('b','#e2f6ff','#80cdf0','#3d97c9')}</defs>${K.sh(28)}
+ <g data-part="tail"><path d="M64 84 Q86 86 89 70 Q91 60 86 54 Q96 48 102 57 Q100 44 88 42 Q76 45 79 58 Q78 70 64 74Z" fill="${F}" ${K.s(o)}/></g>
+ <ellipse data-part="body" cx="50" cy="79" rx="20" ry="14" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="35" y="84" width="9" height="12" rx="4.5" fill="${F}" ${K.s(o,1.8)}/><rect x="56" y="84" width="9" height="12" rx="4.5" fill="${F}" ${K.s(o,1.8)}/></g>
+ <path data-part="frill" d="M27 63 Q21 57 29 53 Q27 46 36 48 Q40 42 46 46 Q50 40 54 46 Q60 42 64 48 Q73 46 71 53 Q79 57 73 63 Q50 70 27 63Z" fill="#fff6dc" ${K.s('#8a7a4a',1.6)}/>
+ ${K.M(`<path data-part="fin" d="M32 37 Q13 30 12 13 Q29 15 41 28Z" fill="#fff6dc" ${K.s('#8a7a4a',1.6)}/>`)}
+ <circle data-part="head" cx="50" cy="46" r="20" fill="${F}" ${K.s(o)}/><path data-part="crest" d="M42 29 Q50 12 58 29Z" fill="${F}" ${K.s(o,1.8)}/>${K.hl(40,36,7,3.4,-20,.45)}
+ ${K.eye(42,48,4.2,5,'#1d3a5a')}${K.eye(58,48,4.2,5,'#1d3a5a')}
+ <path d="M46 57 Q50 60.5 54 57" fill="none" ${K.s('#0f3a5a',1.5)}/>`;},
+
+ jolteon:K=>{const o='#7a5a00',F=K.f('b');return `<defs>${K.rg('b','#fff9c0','#ffd93b','#e0a800')}</defs>${K.sh(26)}
+ <path data-part="tail" d="M64 78 L91 68 L83 79 L98 81 L83 86 L92 95 L64 89Z" fill="${F}" ${K.s(o)}/>
+ <ellipse data-part="body" cx="50" cy="79" rx="19" ry="14" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="36" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/><rect x="56" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/></g>
+ <path data-part="collar" d="M25 65 L19 58 L29 58 L25 50 L35 54 L37 46 L44 54 L50 46 L56 54 L63 46 L65 54 L75 50 L71 58 L81 58 L75 65 Q50 75 25 65Z" fill="#fffdf2" ${K.s('#a08a3a',1.6)}/>
+ ${K.M(`<g data-part="ear"><path d="M34 34 L13 3 L45 27Z" fill="${F}" ${K.s(o)}/><path d="M22 14 L33 27 L27 27Z" fill="#4a3a20"/></g>`)}
+ <path data-part="head" d="M30 46 L34 30 L42 34 L46 24 L50 32 L54 24 L58 34 L66 30 L70 46 Q72 64 50 66 Q28 64 30 46Z" fill="${F}" ${K.s(o)}/>${K.hl(41,40,6,3,-20,.45)}
+ ${K.eye(42,49,4.2,5.2,'#3a2a10')}${K.eye(58,49,4.2,5.2,'#3a2a10')}
+ <path d="M47 58 Q50 60.5 53 58" fill="none" ${K.s('#5a4000',1.4)}/>`;},
+
+ flareon:K=>{const o='#8a3a0a',F=K.f('b');return `<defs>${K.rg('b','#ffd2a0','#ff8a3d','#e0601a')}</defs>${K.sh(28)}
+ <path data-part="tail" d="M63 80 Q79 92 92 80 Q105 66 93 54 Q97 64 87 64 Q91 51 80 47 Q80 62 65 70Z" fill="#fff1c8" ${K.s('#a07a3a')}/>
+ <ellipse data-part="body" cx="50" cy="79" rx="19" ry="14" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="36" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/><rect x="56" y="84" width="8" height="13" rx="4" fill="${F}" ${K.s(o,1.8)}/></g>
+ <path data-part="mane" d="M28 64 Q20 60 26 54 Q22 46 32 48 Q34 40 42 45 Q50 38 58 45 Q66 40 68 48 Q78 46 74 54 Q80 60 72 64 Q60 76 50 72 Q40 76 28 64Z" fill="#fff1c8" ${K.s('#a07a3a',1.6)}/>
+ ${K.M(`<g data-part="ear"><path d="M34 37 Q12 26 9 3 Q30 8 45 29Z" fill="${F}" ${K.s(o)}/><path d="M31 32 Q17 23 15 11 Q27 14 39 27Z" fill="#b8501a" opacity=".55"/></g>`)}
+ <circle data-part="head" cx="50" cy="46" r="19" fill="${F}" ${K.s(o)}/><path data-part="tuft" d="M42 30 Q44 18 50 27 Q55 16 59 30Z" fill="#fff1c8" ${K.s('#a07a3a',1.5)}/>${K.hl(41,37,6,3,-20,.4)}
+ ${K.eye(42,48,4.2,5,'#3a1a0a')}${K.eye(58,48,4.2,5,'#3a1a0a')}
+ <path d="M47 57 Q50 59.5 53 57" fill="none" ${K.s('#6a2a0a',1.4)}/>`;},
+
+ piplup:K=>{const o='#123a70',F=K.f('b');return `<defs>${K.rg('b','#a8dcff','#4a9be8','#2160b0')}</defs>${K.sh(22)}
+ <g data-part="feet"><ellipse cx="40" cy="96" rx="8" ry="4" fill="#ffb81c" ${K.s('#a06a00',1.6)}/><ellipse cx="60" cy="96" rx="8" ry="4" fill="#ffb81c" ${K.s('#a06a00',1.6)}/></g>
+ ${K.M(`<path data-part="flipper" d="M30 66 Q14 70 12 82 Q24 82 32 76Z" fill="${F}" ${K.s(o,1.8)}/>`)}
+ <ellipse data-part="body" cx="50" cy="74" rx="21" ry="22" fill="${F}" ${K.s(o)}/>
+ <ellipse data-part="belly" cx="50" cy="78" rx="14" ry="16" fill="#ffffff" ${K.s('#9ab8d8',1.2)}/>
+ <g fill="#4a9be8" data-part="belly-dots"><circle cx="46" cy="70" r="1.6"/><circle cx="54" cy="70" r="1.6"/></g>
+ <circle data-part="head" cx="50" cy="40" r="22" fill="${F}" ${K.s(o)}/>
+ <path data-part="face" d="M30 44 Q34 30 50 32 Q66 30 70 44 Q68 58 50 59 Q32 58 30 44Z" fill="#ffffff" ${K.s('#9ab8d8',1.2)}/>${K.hl(40,26,7,3,-15,.45)}
+ ${K.eye(42,43,3.6,4.6,'#1d2a40')}${K.eye(58,43,3.6,4.6,'#1d2a40')}
+ <g data-part="beak"><path d="M43 50 Q50 46 57 50 L50 57Z" fill="#ffb81c" ${K.s('#a06a00',1.5)}/><path d="M44 50.5 L56 50.5" stroke="#a06a00" stroke-width="1"/></g>${K.blush(34,52,3.5)}${K.blush(66,52,3.5)}`;},
+
+ chikorita:K=>{const o='#3d6a1a',F=K.f('b');return `<defs>${K.rg('b','#f2ffe0','#bfea95','#86c25a')}</defs>${K.sh(26)}
+ <ellipse data-part="body" cx="54" cy="80" rx="21" ry="13" fill="${F}" ${K.s(o)}/>
+ <g data-part="legs"><rect x="38" y="84" width="8" height="12" rx="4" fill="${F}" ${K.s(o,1.8)}/><rect x="62" y="84" width="8" height="12" rx="4" fill="${F}" ${K.s(o,1.8)}/></g>
+ <g data-part="buds" fill="#3fae3a" ${K.s('#1f6a1a',1.4)}><circle cx="34" cy="66" r="3.4"/><circle cx="41" cy="69" r="3.4"/><circle cx="48" cy="70" r="3.4"/><circle cx="55" cy="69" r="3.4"/><circle cx="62" cy="66" r="3.4"/></g>
+ <g data-part="leaf"><path d="M50 30 Q36 8 55 -5 Q76 8 57 31Z" fill="#5fc24a" ${K.s('#1f6a1a')}/><path d="M53 29 Q53 12 55 -3" fill="none" stroke="#2f8a2a" stroke-width="1.6"/></g>
+ <ellipse data-part="head" cx="48" cy="48" rx="21" ry="19" fill="${F}" ${K.s(o)}/>${K.hl(39,38,7,3.4,-20,.5)}
+ ${K.eye(40,49,4.2,5.2,'#c0392b')}${K.eye(57,49,4.2,5.2,'#c0392b')}${K.blush(33,56,3.5)}${K.blush(64,56,3.5)}
+ <path d="M45 58 Q48.5 61.5 52 58" fill="none" ${K.s('#2f5a12',1.5)}/>`;},
+
+ cyndaquil:K=>{const o='#1a2a40',B=K.f('b');return `<defs>${K.lg('b','#3a5a80','#1f3550')}</defs>${K.sh(32)}
+ <g data-part="flame"><path d="M50 52 Q50 26 62 30 Q58 14 72 10 Q74 26 84 22 Q86 38 74 50Z" fill="#ff6a1a" ${K.s('#c43a00',1.6)}/><path d="M56 50 Q58 34 66 36 Q64 24 74 22 Q76 34 80 34 Q80 44 72 50Z" fill="#ffd23b"/></g>
+ <path data-part="body" d="M14 80 Q12 58 34 54 Q62 50 84 62 Q96 70 90 84 Q84 96 50 96 Q18 96 14 80Z" fill="#fff1c0" ${K.s('#8a6a2a')}/>
+ <path data-part="back" d="M24 58 Q46 46 70 52 Q86 56 92 68 Q74 62 56 64 Q36 66 24 58Z" fill="${B}" ${K.s(o,1.8)}/>
+ <path data-part="snout" d="M14 76 Q4 76 4 70 Q8 64 18 66Z" fill="#fff1c0" ${K.s('#8a6a2a',1.6)}/>
+ <g data-part="eyes-closed" ${K.s('#1d1720',2)} fill="none"><path d="M22 66 Q25 63 28 66"/></g>
+ <g data-part="legs" fill="#fff1c0" ${K.s('#8a6a2a',1.6)}><ellipse cx="36" cy="95" rx="7" ry="4"/><ellipse cx="68" cy="95" rx="7" ry="4"/></g>${K.blush(26,72,3.5)}`;},
+
+ totodile:K=>{const o='#164a7a',F=K.f('b');return `<defs>${K.rg('b','#b6e4ff','#56b0e8','#2a78b8')}</defs>${K.sh(24)}
+ <g data-part="tail"><path d="M62 82 Q86 84 92 70 Q86 76 74 74Z" fill="${F}" ${K.s(o)}/><path d="M82 72 L88 64 L90 74Z" fill="#e0402a" ${K.s('#8a1a10',1.2)}/></g>
+ <ellipse data-part="body" cx="50" cy="78" rx="17" ry="17" fill="${F}" ${K.s(o)}/>
+ <path data-part="belly" d="M38 66 Q50 60 62 66 L62 90 Q50 96 38 90Z" fill="#fff1a8" ${K.s('#a08a3a',1.4)}/><path d="M40 72 L50 78 L60 72 M40 80 L50 86 L60 80" fill="none" stroke="#c0a040" stroke-width="1.4"/>
+ ${K.M(`<path data-part="arm" d="M34 70 Q24 72 22 80 Q30 80 36 76Z" fill="${F}" ${K.s(o,1.8)}/>`)}
+ <g data-part="feet"><ellipse cx="41" cy="96" rx="7" ry="3.6" fill="${F}" ${K.s(o,1.6)}/><ellipse cx="59" cy="96" rx="7" ry="3.6" fill="${F}" ${K.s(o,1.6)}/></g>
+ <g data-part="spikes" fill="#e0402a" ${K.s('#8a1a10',1.2)}><path d="M44 18 L48 8 L52 18Z"/><path d="M52 18 L57 9 L60 20Z"/></g>
+ <path data-part="head" d="M26 40 Q26 18 50 18 Q74 18 74 40 L74 48 Q74 60 50 60 Q26 60 26 48Z" fill="${F}" ${K.s(o)}/>${K.hl(38,26,8,3.4,-15,.45)}
+ <path data-part="mouth" d="M30 46 Q50 62 70 46 Q50 54 30 46Z" fill="#c0303a" ${K.s(o,1.6)}/><path d="M36 48 L38 52 L40 49 M60 49 L62 52 L64 48" fill="#ffffff" stroke="#fff" stroke-width="1"/>
+ ${K.eye(39,34,4,5,'#c0392b')}${K.eye(61,34,4,5,'#c0392b')}`;},
+
+ mimikyu:K=>{const o='#7a6010',F=K.f('b');return `<defs>${K.rg('b','#fff8c8','#f2d24a','#c9a20a')}</defs>${K.sh(26)}
+ <g data-part="tail-stick"><path d="M70 74 L86 66 L82 60 L94 50" fill="none" stroke="#5a3a1a" stroke-width="3.2" stroke-linecap="round"/></g>
+ <path data-part="ear-left" d="M36 30 Q24 14 22 -1 Q36 8 44 24Z" fill="${F}" ${K.s(o)}/><path d="M22 -1 Q26 6 30 10 L33 7Z" fill="#3a2a10"/>
+ <path data-part="ear-right-bent" d="M58 26 Q68 18 76 20 Q72 28 64 32Z" fill="${F}" ${K.s(o)}/><path d="M76 20 Q73 24 70 26 L72 22Z" fill="#3a2a10"/>
+ <path data-part="cloth" d="M50 22 Q76 22 78 54 Q80 76 86 92 Q78 88 74 96 Q68 88 62 96 Q56 88 50 96 Q44 88 38 96 Q32 88 26 96 Q22 88 14 92 Q20 76 22 54 Q24 22 50 22Z" fill="${F}" ${K.s(o)}/>${K.hl(38,34,8,3.6,-20,.4)}
+ <g data-part="drawn-face" fill="none" stroke="#1d1720" stroke-width="2.4" stroke-linecap="round"><path d="M37 42 Q39 37 42 41 Q40 45 37 42"/><path d="M58 41 Q61 37 63 42 Q60 45 58 41"/><path d="M42 54 L46 51 L50 55 L54 51 L58 54"/></g>
+ <g data-part="cheeks" fill="none" stroke="#ff5a5a" stroke-width="2.6" stroke-linecap="round"><path d="M28 50 Q31 46 34 50 Q31 54 28 50"/><path d="M66 50 Q69 46 72 50 Q69 54 66 50"/></g>
+ <ellipse data-part="shadow" cx="50" cy="91" rx="22" ry="5" fill="#2a1a2a" opacity=".55"/>
+ <g data-part="peek-eyes"><circle cx="44" cy="90" r="2" fill="#ffffff"/><circle cx="56" cy="90" r="2" fill="#ffffff"/></g>`;},
+
+ garchomp:K=>{const o='#121a45',F=K.f('b');return `<defs>${K.rg('b','#7a8ae0','#3a4aa8','#222c70')}</defs>${K.sh(26)}
+ <path data-part="tail" d="M60 82 Q84 86 98 78 Q88 92 62 92Z" fill="${F}" ${K.s(o)}/>
+ <ellipse data-part="body" cx="50" cy="74" rx="19" ry="21" fill="${F}" ${K.s(o)}/>
+ <path data-part="belly" d="M40 60 Q50 56 60 60 L58 90 Q50 94 42 90Z" fill="#e0402a" ${K.s('#7a1a10',1.4)}/><path d="M50 66 L53 72 L50 78 L47 72Z" fill="#ffd23b"/>
+ ${K.M(`<path data-part="arm-fin" d="M33 62 Q14 58 6 72 Q18 70 22 80 Q28 70 36 72Z" fill="${F}" ${K.s(o,1.8)}/><path d="M8 72 L14 66 M14 74 L20 68" stroke="#ffffff" stroke-width="1.6"/>`)}
+ <g data-part="legs"><rect x="36" y="88" width="10" height="10" rx="4" fill="${F}" ${K.s(o,1.6)}/><rect x="54" y="88" width="10" height="10" rx="4" fill="${F}" ${K.s(o,1.6)}/></g>
+ <path data-part="dorsal" d="M60 54 L76 40 L72 58Z" fill="${F}" ${K.s(o,1.6)}/>
+ ${K.M(`<path data-part="head-fin" d="M36 24 Q20 6 14 18 Q24 24 34 34Z" fill="${F}" ${K.s(o,1.8)}/>`)}
+ <path data-part="head" d="M28 40 Q28 20 50 20 Q72 20 72 40 Q72 54 50 56 Q28 54 28 40Z" fill="${F}" ${K.s(o)}/>${K.hl(40,28,8,3.2,-15,.35)}
+ <path data-part="jaw" d="M34 46 Q50 58 66 46 Q50 52 34 46Z" fill="#ffd23b" ${K.s(o,1.4)}/>
+ ${K.eye(41,37,3.8,3.4,'#ffd23b')}${K.eye(59,37,3.8,3.4,'#ffd23b')}`;},
+
+ rayquaza:K=>{const o='#0d4a28';const ring=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="#ffd23b" ${K.s('#a07a00',1)}/>`;return `${K.sh(30)}
+ ${K.tube('M10 92 Q24 70 44 82 Q66 96 80 78 Q94 58 72 50 Q54 44 54 30','#2fbf6a',15,o,'body')}
+ <g data-part="rings">${ring(24,80)}${ring(44,82)}${ring(64,88)}${ring(83,70)}${ring(72,51)}</g>
+ <g data-part="fins" fill="#2fbf6a" ${K.s(o,1.6)}><path d="M30 76 L22 64 L36 72Z"/><path d="M70 92 L74 100 L62 94Z"/><path d="M88 64 L100 60 L90 72Z"/></g>
+ <g data-part="horns" fill="#2fbf6a" ${K.s(o,1.8)}><path d="M58 22 Q74 6 88 8 Q74 16 64 28Z"/><path d="M46 22 Q34 6 22 6 Q32 16 42 28Z"/></g>
+ <path data-part="head" d="M36 34 Q36 16 54 16 Q72 16 72 32 Q72 46 54 46 Q36 46 36 34Z" fill="#2fbf6a" ${K.s(o)}/>${K.hl(46,22,7,2.6,-10,.45)}
+ <path data-part="mouth-line" d="M40 38 Q54 44 68 38" fill="none" stroke="#ffd23b" stroke-width="2.6" stroke-linecap="round"/>
+ <path data-part="cheek-mark" d="M38 30 L44 34 M70 30 L64 34" stroke="#ffd23b" stroke-width="2.2" stroke-linecap="round"/>
+ ${K.eye(47,29,3.4,3.2,'#ffd23b')}${K.eye(61,29,3.4,3.2,'#ffd23b')}`;},
+
+ giratina:K=>{const o='#2a2a3a',F=K.f('b');return `<defs>${K.rg('b','#e8e8f0','#a8a8b8','#6a6a7a')}</defs>${K.sh(34)}
+ ${K.M(`<g data-part="wing"><path d="M36 50 Q12 34 -6 40 Q4 48 -4 58 Q8 60 2 72 Q16 70 18 82 Q26 70 36 66Z" fill="#1d1720" ${K.s('#000',1.8)}/><g fill="#d0213a"><path d="M-6 40 L-2 46 L2 41Z"/><path d="M-4 58 L2 62 L4 56Z"/><path d="M2 72 L8 74 L8 68Z"/></g></g>`)}
+ <ellipse data-part="body" cx="50" cy="70" rx="20" ry="22" fill="${F}" ${K.s(o)}/>
+ <g data-part="stripes" stroke="#1d1720" stroke-width="4" fill="none"><path d="M33 70 Q50 76 67 70"/><path d="M35 82 Q50 88 65 82"/></g><g data-part="stripes-red" stroke="#d0213a" stroke-width="2" fill="none"><path d="M34 76 Q50 82 66 76"/></g>
+ <g data-part="legs"><rect x="37" y="86" width="9" height="12" rx="4" fill="${F}" ${K.s(o,1.6)}/><rect x="54" y="86" width="9" height="12" rx="4" fill="${F}" ${K.s(o,1.6)}/></g>
+ <ellipse data-part="head" cx="50" cy="40" rx="16" ry="15" fill="${F}" ${K.s(o)}/>
+ <path data-part="crown" d="M32 34 Q36 18 50 20 Q64 18 68 34 Q62 28 50 30 Q38 28 32 34Z" fill="#e8c040" ${K.s('#8a6a00',1.6)}/>
+ <path data-part="face-plate" d="M38 40 Q50 32 62 40 Q60 46 50 46 Q40 46 38 40Z" fill="#e8c040" ${K.s('#8a6a00',1.4)}/>
+ ${K.eye(44,42,2.8,2.6,'#d0213a')}${K.eye(56,42,2.8,2.6,'#d0213a')}
+ <path d="M46 50 Q50 52.5 54 50" fill="none" ${K.s(o,1.4)}/>`;},
+
+ lugia:K=>{const o='#3a4a7a',F=K.f('b');return `<defs>${K.rg('b','#ffffff','#eef2ff','#b8c6e8')}</defs>${K.sh(30)}
+ ${K.M(`<g data-part="wing"><path d="M36 54 Q16 40 -6 44 Q2 50 -2 56 Q8 56 4 64 Q14 62 12 70 Q22 66 26 74 Q32 64 38 64Z" fill="${F}" ${K.s(o,1.8)}/><path d="M-6 44 Q2 50 -2 56 Q8 56 4 64" fill="none" stroke="#4a6ab8" stroke-width="1.6"/></g>`)}
+ <ellipse data-part="body" cx="50" cy="74" rx="17" ry="20" fill="${F}" ${K.s(o)}/>
+ <g data-part="belly-plates" fill="#4a7ad8" ${K.s('#1a3a8a',1.2)}><path d="M44 68 L56 68 L54 74 L46 74Z"/><path d="M45 78 L55 78 L53 84 L47 84Z"/></g>
+ <path data-part="tail" d="M58 86 Q80 92 90 84 Q82 98 58 94Z" fill="${F}" ${K.s(o,1.8)}/>
+ <path data-part="neck" d="M44 58 Q42 42 46 30 L56 30 Q58 42 56 58Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="head" d="M36 26 Q38 12 50 12 Q64 12 66 26 Q64 34 50 36 Q36 34 36 26Z" fill="${F}" ${K.s(o)}/>${K.hl(44,17,6,2.4,-10,.6)}
+ <g data-part="eye-patch" fill="#2a4a9a"><path d="M38 22 Q44 18 48 24 Q44 30 38 26Z"/><path d="M62 22 Q56 18 52 24 Q56 30 62 26Z"/></g>
+ ${K.eye(44,24,2.4,2.6,'#5a8ae8')}${K.eye(56,24,2.4,2.6,'#5a8ae8')}
+ <g data-part="back-fins" fill="#4a7ad8" ${K.s('#1a3a8a',1.2)}><path d="M56 40 L66 36 L58 46Z"/><path d="M56 50 L66 48 L57 56Z"/></g>`;},
+
+ hooh:K=>{const o='#7a1a0a',F=K.f('b');return `<defs>${K.rg('b','#ffd890','#ff7a3a','#d0402a')}</defs>${K.sh(30)}
+ ${K.M(`<g data-part="wing"><path d="M36 52 Q14 34 -6 38 Q2 46 -4 52 Q6 54 0 62 Q12 62 8 72 Q20 68 24 78 Q30 66 38 64Z" fill="${F}" ${K.s(o,1.8)}/><g fill="#ffd23b"><path d="M-6 38 L2 44 L-1 48Z"/><path d="M-4 52 L4 56 L0 60Z"/></g><g fill="#3fae5a"><path d="M0 62 L8 66 L6 70Z"/></g></g>`)}
+ <g data-part="tail" ${K.s(o,1.4)}><path d="M54 84 Q70 96 88 92 Q74 86 64 80Z" fill="#3fae5a"/><path d="M52 86 Q62 100 78 100 Q66 92 60 82Z" fill="#ffd23b"/></g>
+ <ellipse data-part="body" cx="50" cy="72" rx="16" ry="19" fill="${F}" ${K.s(o)}/>
+ <path data-part="belly" d="M42 66 Q50 60 58 66 Q58 84 50 88 Q42 84 42 66Z" fill="#fff6dc" ${K.s('#a07a3a',1.2)}/>
+ <path data-part="neck" d="M44 56 Q44 42 47 34 L55 34 Q57 44 56 56Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="crest" d="M50 18 Q46 4 56 0 Q54 10 60 14 Q64 4 70 6 Q64 14 60 22Z" fill="#ffd23b" ${K.s('#8a6a00',1.6)}/>
+ <ellipse data-part="head" cx="50" cy="28" rx="11" ry="10" fill="${F}" ${K.s(o)}/>${K.hl(46,23,4,2,-10,.5)}
+ <path data-part="beak" d="M40 30 L32 34 L41 34Z" fill="#ffd23b" ${K.s('#8a6a00',1.2)}/>
+ <path data-part="face-mark" d="M44 26 Q50 22 56 26" fill="none" stroke="#1d1720" stroke-width="1.4"/>
+ ${K.eye(46,28,2.2,2.6,'#d0213a')}${K.eye(55,28,2.2,2.6,'#d0213a')}`;},
+ rhinobeetle:K=>{const o='#2a1406',F=K.f('b');const leg=`<path d="M34 66 Q22 64 16 72 M33 76 Q20 78 14 88 M36 84 Q26 90 24 98" fill="none" stroke="#2a1406" stroke-width="3" stroke-linecap="round"/>`;return `<defs>${K.rg('b','#e0a060','#9a5420','#4a2208')}</defs>${K.sh(28)}
+ ${K.M(leg)}
+ <ellipse data-part="shell" cx="50" cy="74" rx="22" ry="22" fill="${F}" ${K.s(o)}/><path d="M50 54 L50 96" stroke="${o}" stroke-width="2"/>${K.hl(40,64,7,4,-25,.55)}${K.hl(60,64,4,2.6,-25,.4)}
+ <ellipse data-part="head" cx="50" cy="46" rx="15" ry="11" fill="#5a2a0c" ${K.s(o)}/>
+ <path data-part="horn" d="M47 40 Q44 22 52 8 Q56 2 62 6 Q56 10 56 18 Q58 12 64 12 Q60 18 56 24 Q54 32 55 40Z" fill="#6a3410" ${K.s(o,1.8)}/>
+ ${K.eye(42,47,3.2,3.6,'#3a1a08')}${K.eye(58,47,3.2,3.6,'#3a1a08')}${K.blush(38,53,3)}${K.blush(62,53,3)}`;},
+
+ stagbeetle:K=>{const o='#14080a',F=K.f('b');const leg=`<path d="M33 68 Q21 64 14 72 M32 78 Q19 80 13 90 M35 86 Q25 92 23 99" fill="none" stroke="${o}" stroke-width="3" stroke-linecap="round"/>`;return `<defs>${K.rg('b','#8a5a40','#4a2418','#1a0a08')}</defs>${K.sh(28)}
+ ${K.M(leg)}
+ ${K.M(`<path data-part="mandible" d="M44 38 Q34 30 30 16 Q28 8 34 4 Q34 12 38 16 Q38 10 42 8 Q40 16 42 22 Q46 30 48 38Z" fill="#5a2a18" ${K.s(o,1.6)}/>`)}
+ <ellipse data-part="shell" cx="50" cy="76" rx="20" ry="21" fill="${F}" ${K.s(o)}/><path d="M50 56 L50 97" stroke="${o}" stroke-width="2"/>${K.hl(41,66,6,4,-25,.5)}
+ <ellipse data-part="head" cx="50" cy="47" rx="16" ry="10" fill="#3a1a10" ${K.s(o)}/>
+ ${K.eye(41,47,3,3.4,'#2a120a')}${K.eye(59,47,3,3.4,'#2a120a')}`;},
+
+ ladybug:K=>{const o='#4a0a0a',F=K.f('b');return `<defs>${K.rg('b','#ff8a7a','#e8262a','#a01010')}</defs>${K.sh(28)}
+ ${K.M(`<path d="M32 70 Q22 68 18 76 M32 80 Q22 84 20 92" fill="none" stroke="#1d1720" stroke-width="3" stroke-linecap="round"/>`)}
+ <path data-part="shell" d="M50 46 Q78 46 78 74 Q78 96 50 96 Q22 96 22 74 Q22 46 50 46Z" fill="${F}" ${K.s(o)}/><path d="M50 50 L50 96" stroke="#1d1720" stroke-width="2.2"/>
+ <g data-part="spots" fill="#1d1720"><circle cx="38" cy="64" r="5"/><circle cx="62" cy="64" r="5"/><circle cx="34" cy="80" r="4.4"/><circle cx="66" cy="80" r="4.4"/><circle cx="44" cy="88" r="3.4"/><circle cx="56" cy="88" r="3.4"/></g>${K.hl(36,56,6,3,-25,.55)}
+ <path data-part="head" d="M34 48 Q34 30 50 30 Q66 30 66 48Z" fill="#1d1720" ${K.s('#000',1.8)}/>
+ <g data-part="antenna" fill="none" stroke="#1d1720" stroke-width="2.2" stroke-linecap="round"><path d="M44 32 Q40 22 34 20"/><path d="M56 32 Q60 22 66 20"/></g><circle cx="34" cy="20" r="2.4" fill="#1d1720"/><circle cx="66" cy="20" r="2.4" fill="#1d1720"/>
+ <g data-part="face-white" fill="#fff"><ellipse cx="42" cy="40" rx="5" ry="5.6"/><ellipse cx="58" cy="40" rx="5" ry="5.6"/></g>${K.eye(42,41,2.8,3.4,'#3a2a2a')}${K.eye(58,41,2.8,3.4,'#3a2a2a')}`;},
+
+ bee:K=>{const o='#3a2a00',F=K.f('b');return `<defs>${K.rg('b','#fff4a0','#ffcc1c','#d89a00')}</defs>${K.sh(24)}
+ <g data-part="wings" fill="#e6f6ff" opacity=".85" ${K.s('#7aa8c8',1.4)}><ellipse cx="36" cy="44" rx="13" ry="18" transform="rotate(-25 36 44)"/><ellipse cx="64" cy="44" rx="13" ry="18" transform="rotate(25 64 44)"/></g>
+ <path data-part="stinger" d="M50 94 L46 86 L54 86Z" fill="#1d1720"/>
+ <ellipse data-part="body" cx="50" cy="70" rx="22" ry="20" fill="${F}" ${K.s(o)}/>
+ <g data-part="stripes" fill="#1d1720"><path d="M30 64 Q50 60 70 64 L71 70 Q50 66 29 70Z"/><path d="M30 78 Q50 74 70 78 L68 84 Q50 80 32 84Z"/></g>${K.hl(38,60,6,3,-20,.5)}
+ <g data-part="antenna" fill="none" stroke="#1d1720" stroke-width="2.2" stroke-linecap="round"><path d="M44 34 Q40 24 34 22"/><path d="M56 34 Q60 24 66 22"/></g><circle cx="34" cy="22" r="2.6" fill="#1d1720"/><circle cx="66" cy="22" r="2.6" fill="#1d1720"/>
+ <circle data-part="head" cx="50" cy="44" r="13" fill="${F}" ${K.s(o)}/>
+ ${K.eye(45,44,2.8,3.4,'#2a1a00')}${K.eye(55,44,2.8,3.4,'#2a1a00')}${K.blush(41,50,2.6)}${K.blush(59,50,2.6)}<path d="M47 50 Q50 52.5 53 50" fill="none" ${K.s('#3a2a00',1.3)}/>`;},
+
+ swallowtail:K=>{const o='#1d1720';const w=`<g data-part="wing"><path d="M48 50 Q30 22 8 22 Q2 40 18 52 Q4 60 10 74 Q24 80 40 66 Q38 82 30 94 Q42 90 48 70Z" fill="#ffe066" ${K.s(o,2)}/><path d="M14 30 Q26 32 40 48 M10 42 Q24 44 44 54 M14 66 Q28 66 42 62" fill="none" stroke="${o}" stroke-width="3"/><circle cx="34" cy="86" r="2.6" fill="#ff5a3a"/><circle cx="22" cy="72" r="2.4" fill="#4a8ae8"/></g>`;return `${K.sh(18)}
+ ${K.M(w)}
+ <ellipse data-part="body" cx="50" cy="62" rx="4.4" ry="24" fill="#1d1720"/>
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="2" stroke-linecap="round"><path d="M48 40 Q42 26 38 20"/><path d="M52 40 Q58 26 62 20"/></g><circle cx="38" cy="20" r="2.2" fill="${o}"/><circle cx="62" cy="20" r="2.2" fill="${o}"/>
+ <circle data-part="head" cx="50" cy="40" r="6" fill="#1d1720"/><circle cx="48" cy="39" r="1.4" fill="#fff"/><circle cx="52" cy="39" r="1.4" fill="#fff"/>`;},
+
+ dragonfly:K=>{const o='#14304a';const w=`<g data-part="wing" fill="#e8f6ff" opacity=".85" ${K.s('#6a9ac0',1.4)}><path d="M48 44 Q26 30 2 34 Q8 44 46 48Z"/><path d="M48 52 Q28 54 6 66 Q20 70 47 56Z"/></g>`;return `${K.sh(14)}
+ ${K.M(w)}
+ <path data-part="tail" d="M47 56 L46 96 Q50 100 54 96 L53 56Z" fill="#2fa8a0" ${K.s(o,1.6)}/><g data-part="tail-bands" stroke="#14304a" stroke-width="1.6"><path d="M46 66 h8 M46 74 h8 M46 82 h8 M46 90 h8"/></g>
+ <ellipse data-part="thorax" cx="50" cy="48" rx="7" ry="10" fill="#3aa8e0" ${K.s(o,1.8)}/>
+ <g data-part="big-eyes"><circle cx="43" cy="34" r="8" fill="#5fd08a" ${K.s('#1f6a3a',1.6)}/><circle cx="57" cy="34" r="8" fill="#5fd08a" ${K.s('#1f6a3a',1.6)}/>${K.hl(41,31,3,2,-20,.7)}${K.hl(55,31,3,2,-20,.7)}<circle cx="44" cy="35" r="2.4" fill="#1d1720"/><circle cx="56" cy="35" r="2.4" fill="#1d1720"/></g>
+ <path d="M47 42 Q50 44 53 42" fill="none" ${K.s(o,1.3)}/>`;},
+
+ mantis:K=>{const o='#1f5a1a',F=K.f('b');return `<defs>${K.rg('b','#d8ffb0','#86d85a','#4aa02f')}</defs>${K.sh(22)}
+ <g data-part="legs" fill="none" stroke="#4aa02f" stroke-width="3" stroke-linecap="round"><path d="M44 76 Q34 84 30 98"/><path d="M56 76 Q66 84 70 98"/><path d="M46 84 Q42 92 40 99"/><path d="M54 84 Q58 92 60 99"/></g>
+ <ellipse data-part="abdomen" cx="50" cy="82" rx="10" ry="14" fill="${F}" ${K.s(o)}/>
+ <path data-part="thorax" d="M46 72 L45 46 Q50 42 55 46 L54 72Z" fill="${F}" ${K.s(o,1.8)}/>
+ ${K.M(`<path data-part="arm" d="M46 52 Q34 50 32 40 Q38 36 44 42 Q40 46 46 48" fill="${F}" ${K.s(o,1.8)}/><path d="M33 40 L30 36 M36 38 L34 34" stroke="${o}" stroke-width="1.4"/>`)}
+ <path data-part="head" d="M34 26 L66 26 L50 46Z" fill="${F}" ${K.s(o)}/>
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M44 26 Q36 12 30 6"/><path d="M56 26 Q64 12 70 6"/></g>
+ <circle cx="37" cy="28" r="5" fill="#e8ffb0" ${K.s(o,1.4)}/><circle cx="63" cy="28" r="5" fill="#e8ffb0" ${K.s(o,1.4)}/><circle cx="38" cy="29" r="2" fill="#1d1720"/><circle cx="62" cy="29" r="2" fill="#1d1720"/>
+ <path d="M47 36 Q50 38 53 36" fill="none" ${K.s(o,1.3)}/>`;},
+
+ grasshopper:K=>{const o='#2f6a12',F=K.f('b');return `<defs>${K.rg('b','#e2ffa0','#9ad848','#5aa020')}</defs>${K.sh(32)}
+ <path data-part="hind-leg" d="M58 70 Q76 44 90 56 Q86 64 78 66 L94 96" fill="none" stroke="#5aa020" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 70 Q76 44 90 56" fill="none" stroke="${o}" stroke-width="1.4"/>
+ <g data-part="legs" fill="none" stroke="#5aa020" stroke-width="3" stroke-linecap="round"><path d="M34 78 L28 96"/><path d="M44 80 L44 97"/></g>
+ <path data-part="body" d="M20 66 Q22 56 36 56 L80 64 Q90 70 80 78 L36 82 Q20 80 20 66Z" fill="${F}" ${K.s(o)}/>
+ <path data-part="wing" d="M38 60 L84 66 Q78 72 40 72Z" fill="#7ac03a" ${K.s(o,1.4)}/>
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M22 58 Q18 36 30 22"/><path d="M26 58 Q26 38 40 26"/></g>
+ <ellipse data-part="head" cx="24" cy="66" rx="12" ry="12" fill="${F}" ${K.s(o)}/>${K.hl(20,60,4,2.4,-20,.5)}
+ ${K.eye(22,64,3.4,4,'#3a5a12')}<path d="M16 72 Q19 74.5 22 72" fill="none" ${K.s(o,1.3)}/>${K.blush(28,72,2.6)}`;},
+
+ firefly:K=>{const o='#1d1720';return `<defs><radialGradient id="${K.u}glow"><stop offset="0" stop-color="#fffbb0" stop-opacity=".95"/><stop offset=".5" stop-color="#d8ff5a" stop-opacity=".55"/><stop offset="1" stop-color="#d8ff5a" stop-opacity="0"/></radialGradient></defs>
+ <circle data-part="glow" cx="50" cy="80" r="26" fill="url(#${K.u}glow)"/>${K.sh(18)}
+ <g data-part="wings" fill="#e8f0ff" opacity=".8" ${K.s('#7a8ab8',1.2)}><ellipse cx="38" cy="50" rx="10" ry="16" transform="rotate(-20 38 50)"/><ellipse cx="62" cy="50" rx="10" ry="16" transform="rotate(20 62 50)"/></g>
+ <ellipse data-part="body" cx="50" cy="62" rx="11" ry="14" fill="#3a2a40" ${K.s(o)}/>
+ <ellipse data-part="lantern" cx="50" cy="80" rx="10" ry="9" fill="#fff36a" ${K.s('#b0a000',1.6)}/>${K.hl(47,77,4,2.4,0,.8)}
+ <circle data-part="head" cx="50" cy="44" r="9" fill="#ff7a5a" ${K.s(o,1.8)}/>
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M46 36 Q42 26 36 24"/><path d="M54 36 Q58 26 64 24"/></g>
+ ${K.eye(46,44,2.2,2.6,'#1d1720')}${K.eye(54,44,2.2,2.6,'#1d1720')}`;},
+
+ cricket:K=>{const o='#3a2208',F=K.f('b');return `<defs>${K.rg('b','#d8a060','#8a5a24','#4a2a0a')}</defs>${K.sh(30)}
+ <path data-part="hind-leg" d="M64 72 Q80 52 90 62 L96 96" fill="none" stroke="#6a3a14" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+ <g data-part="legs" fill="none" stroke="#6a3a14" stroke-width="3" stroke-linecap="round"><path d="M38 80 L32 97"/><path d="M50 82 L50 98"/></g>
+ <path data-part="body" d="M24 66 Q26 56 40 56 L82 64 Q92 72 82 80 L40 84 Q24 82 24 66Z" fill="${F}" ${K.s(o)}/>
+ <g data-part="wing-ridges" fill="none" stroke="#2a1404" stroke-width="1.4"><path d="M44 62 L80 68 M44 68 L82 72 M44 74 L80 76"/></g>
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.6" stroke-linecap="round"><path d="M24 60 Q20 30 50 10"/><path d="M28 60 Q30 34 66 18"/></g>
+ <ellipse data-part="head" cx="28" cy="68" rx="12" ry="12" fill="#5a3410" ${K.s(o)}/>${K.hl(24,62,4,2.4,-20,.4)}
+ ${K.eye(25,66,3.4,4,'#2a1404')}<path d="M19 74 Q22 76.5 25 74" fill="none" ${K.s('#1d1004',1.3)}/>`;},
+
+ ant:K=>{const o='#2a0a04',F=K.f('b');return `<defs>${K.rg('b','#e0705a','#b03a24','#6a1a0a')}</defs>${K.sh(34)}
+ <g data-part="leaf"><path d="M60 40 Q74 18 96 22 Q90 44 66 48Z" fill="#5fc24a" ${K.s('#1f6a1a',1.6)}/><path d="M64 46 Q78 32 94 24" fill="none" stroke="#2f8a2a" stroke-width="1.4"/></g>
+ <g data-part="legs" fill="none" stroke="${o}" stroke-width="2.6" stroke-linecap="round"><path d="M44 74 L36 96"/><path d="M50 74 L50 98"/><path d="M56 74 L64 96"/><path d="M48 66 Q56 54 62 46"/></g>
+ <ellipse data-part="abdomen" cx="74" cy="76" rx="16" ry="13" fill="${F}" ${K.s(o)}/>${K.hl(70,70,5,2.6,-20,.45)}
+ <ellipse data-part="thorax" cx="50" cy="72" rx="9" ry="7" fill="${F}" ${K.s(o,1.8)}/>
+ <circle data-part="head" cx="28" cy="64" r="13" fill="${F}" ${K.s(o)}/>${K.hl(24,58,4,2.4,-20,.45)}
+ <g data-part="antenna" fill="none" stroke="${o}" stroke-width="1.8" stroke-linecap="round"><path d="M24 52 Q20 40 12 36"/><path d="M32 52 Q34 40 42 34"/></g>
+ ${K.eye(24,64,3,3.6,'#2a0a04')}${K.eye(33,64,3,3.6,'#2a0a04')}<path d="M25 71 Q28.5 73.5 32 71" fill="none" ${K.s(o,1.3)}/>`;},
+
+ longhorn:K=>{const o='#1a0e06',F=K.f('b');const leg=`<path d="M34 70 Q22 68 16 76 M33 80 Q20 82 14 92 M36 88 Q28 94 26 99" fill="none" stroke="${o}" stroke-width="2.8" stroke-linecap="round"/>`;const ant=`<path data-part="antenna" d="M44 44 Q30 26 22 8 Q18 0 8 2" fill="none" stroke="#3a2410" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="5 2.4"/>`;return `<defs>${K.rg('b','#a0784a','#5a3a1a','#2a1a08')}</defs>${K.sh(26)}
+ ${K.M(leg)}${K.M(ant)}
+ <path data-part="shell" d="M50 52 Q72 52 72 74 Q72 98 50 98 Q28 98 28 74 Q28 52 50 52Z" fill="${F}" ${K.s(o)}/><path d="M50 54 L50 98" stroke="${o}" stroke-width="2"/>
+ <g data-part="fuzz" fill="#e8c070" opacity=".75"><ellipse cx="40" cy="66" rx="4" ry="3"/><ellipse cx="60" cy="66" rx="4" ry="3"/><ellipse cx="38" cy="82" rx="3.6" ry="2.6"/><ellipse cx="62" cy="82" rx="3.6" ry="2.6"/></g>${K.hl(38,60,5,3,-25,.4)}
+ <ellipse data-part="head" cx="50" cy="46" rx="12" ry="9" fill="#3a2410" ${K.s(o)}/>
+ ${K.eye(44,46,2.6,3,'#1a0e06')}${K.eye(56,46,2.6,3,'#1a0e06')}`;}
 };
 
 let SVGN=0;
@@ -1287,10 +1569,14 @@ async function camCatchFx(o,reg,p){
 }
 
 /* ============ 📖 도감 ============ */
+let DEXF='all';
+function setDexF(k){DEXF=k;renderDex();}
 function renderDex(){
   const p=P(),n=Object.keys(p.dex).length;
-  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스를 사진기로 찾아봐! (카드를 누르면 자세히)</small>`;
+  const nk=k=>MONS.filter(m=>kindOf(m)===k&&p.dex[m.id]).length,tk=k=>MONS.filter(m=>kindOf(m)===k).length;
+  $('#dexHead').innerHTML=`📖 <b>${esc(DB.current)}</b>의 캐릭터 도감 <b style="font-size:24px">${n}</b> / ${MONS.length}<div class="bar"><i style="width:${n/MONS.length*100}%"></i></div><small>✨ 전설 포켓몬 뮤 · 뮤츠 · 아르세우스 · 레쿠쟈 · 기라티나 · 루기아 · 칠색조를 사진기로 찾아봐! (카드를 누르면 자세히)</small><div style="margin-top:6px;font-size:16px">⚡ 포켓몬 <b>${nk('poke')}</b>/${tk('poke')} · 🐞 곤충 <b>${nk('bug')}</b>/${tk('bug')}</div>${kfBar(DEXF,'setDexF')}`;
   $('#dexGrid').innerHTML=MONS.map((m,i)=>{
+    if(!kfOk(m,DEXF)) return '';
     const c=p.dex[m.id]||0,lg=m.rar==='전설'?' lg':'';
     if(!c) return `<div class="dcard unk${lg}"><div class="dimg sil">${monSVG(m)}</div><div class="dn">No.${i+1} ???</div><div class="dt">${m.rar==='전설'?'✨전설':m.rar} · 아직 못 만남</div></div>`;
     return `<div class="dcard${lg}" style="--tc:${m.color}" onclick="dexDetail('${m.id}')"><div class="dimg${lgc(m)}">${monSVG(m)}</div><div class="dn">${m.name}</div><div class="dt">${TYPES[m.type].e}${m.type} · <b>Lv.${lvl(p,m.id)}</b></div>${expBar(p,m.id,true)}${repId(p)===m.id?'<div class="repb">⭐대표</div>':''}${m.rar==='전설'?'<div class="lgb">✨전설</div>':''}</div>`;
@@ -1304,10 +1590,15 @@ function dexDetail(id){
   <button class="big" onclick="setRep('${id}')">⭐ 대표 포켓몬으로 정하기</button><button class="btn gray" onclick="closeModal()">닫기</button>`);
 }
 function setRep(id){const p=P();p.rep=id||null;save();closeModal();toast(id?`${MON[id].name}을(를) 대표로 정했어요! ⭐`:'가장 센 포켓몬이 자동으로 대표가 돼요! 💪');rerender();}
-let PICK_CB=null;
+let PICK_CB=null,PICK_ARGS=null,PICKF='all';
 function pickMon(ids,title,cb,withAuto,p){
-  PICK_CB=cb;
-  showModal(`<h2>${title}</h2>${withAuto?`<button class="btn y" onclick="pickDone('')">💪 가장 센 포켓몬 자동</button>`:''}<div class="pgrid">${ids.map(id=>{const m=MON[id],s=calcStats(p||null,id,false);return `<button class="pcell${m.rar==='전설'?' lg':''}" onclick="pickDone('${id}')"><div class="pimg${lgc(m)}">${monSVG(m)}</div>${m.name}<small>❤️${s.hp} 💖${s.atk}</small></button>`;}).join('')}</div><button class="btn gray" onclick="closeModal()">닫기</button>`);
+  PICK_CB=cb;PICK_ARGS={ids,title,withAuto,p};PICKF='all';renderPick();
+}
+function setPickF(k){PICKF=k;renderPick();}
+function renderPick(){
+  const {ids,title,withAuto,p}=PICK_ARGS,both=ids.some(id=>kindOf(MON[id])==='bug')&&ids.some(id=>kindOf(MON[id])==='poke');
+  const shown=ids.filter(id=>!both||kfOk(MON[id],PICKF));
+  showModal(`<h2>${title}</h2>${withAuto?`<button class="btn y" onclick="pickDone('')">💪 가장 센 포켓몬 자동</button>`:''}${both?kfBar(PICKF,'setPickF'):''}<div class="pgrid">${shown.map(id=>{const m=MON[id],s=calcStats(p||null,id,false);return `<button class="pcell${m.rar==='전설'?' lg':''}" onclick="pickDone('${id}')"><div class="pimg${lgc(m)}">${monSVG(m)}</div>${m.name}<small>❤️${s.hp} 💖${s.atk}</small></button>`;}).join('')}</div><button class="btn gray" onclick="closeModal()">닫기</button>`);
 }
 function pickDone(id){const cb=PICK_CB;PICK_CB=null;closeModal();if(cb)cb(id);}
 function chooseRep(){const p=P();pickMon(Object.keys(p.dex),'⭐ 대표 포켓몬 고르기',id=>setRep(id),true,p);}
@@ -1879,6 +2170,7 @@ function heartFloat(pt,n){ // 하트가 둥실둥실 떠오르기
 }
 /* 기술별 이펙트 — v4: 모두 하트·꽃·별·반짝이 + 밝은 파스텔 플래시 (어두운 플래시·화면 흔들기 없음) */
 const FX={
+  bug:async(a,d)=>{flashArena('rgba(200,245,160,.42)',1000);particles(['🦋','🌼','🍀','✨'],a,d,14,620,32);await sleep(650);petalBurst(d,8,['f','h','f']);await sleep(350);},
   basic:async(a,d)=>{heartRain(d,7,a);await sleep(650);petalBurst(d,6,['h','h','s']);await sleep(300);},
   zap:async(a,d)=>{flashArena('rgba(255,246,160,.4)',500);bolts(d,3,a);particles(['⚡','✨','💖'],a,d,6,450,28);await sleep(500);sparkleRing(d,8,55);await sleep(250);},
   thunder:async(a,d)=>{flashArena('rgba(255,246,160,.55)',1000);bolts(d,5);await sleep(250);bolts(d,4,a);particles(['⚡','✨','⭐','💛','💖'],a,d,10,600,34);heartRain(d,6);bounceArena(600,3);await sleep(700);sparkleRing(d,10,70);await sleep(250);},
