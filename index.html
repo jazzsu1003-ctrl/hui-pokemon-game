@@ -353,6 +353,34 @@ small{font-size:14px;opacity:.85}
 .swt{position:absolute;pointer-events:none;z-index:9;font-size:22px;line-height:1}
 .swc{position:absolute;pointer-events:none;z-index:14;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 6px #ff4fae,0 2px 0 #b0207a;white-space:nowrap}
 @media (min-width:700px){#swHud{font-size:21px}#swHud .sstar{width:56px;height:56px}#swMsg{font-size:22px}.swc{font-size:38px}}
+
+/* v6.3 🧩 두뇌 대결 */
+.bqbox.bgwide{max-width:760px}
+.bghint{font-size:18px;font-weight:900;color:#5a3a8a;margin:4px 0 6px}
+.bgarea{container-type:inline-size}
+.bgmem{display:grid;gap:6px;width:min(100%,520px);margin:0 auto}
+.bgcard{aspect-ratio:1;border:none;border-radius:14px;background:linear-gradient(160deg,#ffd6ec,#c9b6ff);padding:4px;cursor:pointer;box-shadow:0 3px 0 #b89ae0;display:flex;align-items:center;justify-content:center}
+.bgcard .bgback{font-size:34px}.bgcard .bgface{display:none;width:100%;height:100%}
+.bgcard.up{background:#fff}.bgcard.up .bgback{display:none}.bgcard.up .bgface{display:block}
+.bgcard.ok{box-shadow:0 0 0 4px #4fcf86;animation:pop .3s ease}
+.bgmaze{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
+.bgmaze svg{position:absolute;inset:0}
+.bgtok{position:absolute;padding:6%;box-sizing:border-box;transition:left .15s,top .15s;pointer-events:none}
+.bggoal{animation:bgpulse 1s infinite alternate}@keyframes bgpulse{from{transform:scale(.9)}to{transform:scale(1.05)}}
+.bgpad{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}.bgpad .btn{font-size:26px;min-width:64px;margin:0 3px}
+.bgscene{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe8ff 0%,#e8f8ff 40%,#bdf0a8 41%,#8fdc7a 100%);container-type:inline-size}
+.bgitem{position:absolute;aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;z-index:2}
+.bgitem.found{outline:4px solid #ff4fae;border-radius:50%;background:rgba(255,255,255,.55)}
+.bgdec{position:absolute;z-index:3;pointer-events:none;line-height:1}
+.bgtgt{display:inline-block;width:40px;height:40px;vertical-align:middle;margin:0 2px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.bgtgt.got{outline:3px solid #4fcf86;opacity:.5}
+.bgpanels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.bgpanel{position:relative;flex:1 1 300px;max-width:360px;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:linear-gradient(#d8f0ff,#e9ffe0);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;container-type:inline-size;touch-action:manipulation}
+.bgdi{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bgemo{font-size:9cqw;line-height:1}
+.bgcirc{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border:4px solid #ff3b7a;border-radius:50%;pointer-events:none;animation:pop .3s ease}
+.bgx{position:absolute;transform:translate(-50%,-50%);color:#999;font-size:24px;font-weight:900;pointer-events:none}
+.bgai{padding:10px}.bgaimon{width:120px;height:120px;margin:0 auto;animation:bgpulse .6s infinite alternate}
 </style>
 </head>
 <body>
@@ -454,7 +482,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v6.2'; // v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6.3'; // v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2139,7 +2167,7 @@ function equip(iid){const p=P(),it=ITEM[iid];if(!it||!(p.items[iid]>0))return;p.
 function unequip(k){const p=P();p.equip[k]=null;save();SFX.tap();renderBag();}
 
 /* ============ ⚡ 배틀 ============ */
-const SETUP={mode:'ai',ai:1,p2:null,guest:'pikachu',quiz:'mix'};
+const SETUP={mode:'ai',ai:1,p2:null,guest:'pikachu',quiz:'mix',brain:'off'};
 const BQ_CATS=[{k:'math',n:'🔢 산수'},{k:'hangul',n:'🔤 한글'},{k:'hanja',n:'漢 한자'},{k:'capital',n:'🌍 수도'},{k:'figure',n:'🇰🇷 위인'},{k:'mix',n:'🎲 섞어서'}];
 const B={f:[null,null],turn:0,mode:'ai',busy:false,over:true,gen:0,qlog:[]};
 const others=()=>Object.keys(DB.players).filter(n=>n!==DB.current);
@@ -2160,6 +2188,7 @@ function renderSetup(){
     h+=`<div class="hrow" style="margin-top:8px"><div class="mini sm${lgc(qm)}">${monSVG(qm)}</div><div><b>2P ${esc(who)}</b>: ${qm.name}<br><small>❤️${qs.hp} 💖${qs.atk} 🛡️${qs.def}</small></div></div>${SETUP.p2?'':`<button class="btn y sm" onclick="pickGuest()">🔄 손님 포켓몬 고르기</button>`}<br><small>같은 폰을 번갈아 누르며 같이 놀아요! (2P 아이디를 만들면 그 아이디의 대표·아이템으로 놀아요)</small></div>`;
   }
   h+=`<div class="card"><div class="lbl">🧠 배틀 퀴즈: 기술을 쓰려면 문제를 맞혀요!</div><div class="seg">${BQ_CATS.map(c=>`<button class="btn sm ${SETUP.quiz===c.k?'g':'gray'}${c.k==='hanja'?' hjf':''}" onclick="SETUP.quiz='${c.k}';renderSetup()">${c.n}</button>`).join('')}</div><small>⏱ 하트 보내기·반짝 하트 ${BQ_TIME[0]}초 · 우정 기술 ${BQ_TIME[2]}초<br>⚡ 빨리 맞히면 번쩍 하트 ×${BQ_CRIT}! 틀리면 살짝 하트, 우정 기술은 빗나가도 ⭐ 그대로!</small></div>`;
+  h+=`<div class="card"><div class="lbl">🧩 두뇌 대결: 켜면 퀴즈 대신 미니게임으로 하트를 보내요!</div><div class="seg">${[{k:'off',n:'🧠 퀴즈로'},...BRAIN_KINDS,{k:'mix',n:'🎲 섞어서'}].map(c=>`<button class="btn sm ${SETUP.brain===c.k?'g':'gray'}" onclick="SETUP.brain='${c.k}';renderSetup()">${c.n}</button>`).join('')}</div><small>⏱ 제한시간 ${SETUP.mode==='ai'?BRAIN_TIME[SETUP.ai|0]:BRAIN_TIME[1]}초(컴퓨터가 셀수록 짧아요) · 우정 기술은 +5초 · 시간 안에 성공하면 하트 발사, 못 하면 상대 차례!</small></div>`;
   h+=`<button class="big go" onclick="startBattle()">💖 신나게 놀기 시작!</button>`;
   $('#setupBox').innerHTML=h;
 }
@@ -2334,13 +2363,187 @@ const FX={
 };
 /* ============ 🧠 배틀 퀴즈 팝업 (기술 선택 → 제한시간 미니 퀴즈 → 성공/실패) ============ */
 const BQ={on:false,done:false,iv:0,tm:[],res:null,q:null,t0:0,deadline:0,lim:0,ai:false,k:0,lastSec:-1};
+/* ============ 🧩 v6.3 두뇌 대결: 1대1 배틀에서 퀴즈 대신 미니게임 (메모리·미로·숨은그림·틀린그림) ============
+ * battleQuiz()가 SETUP.brain !== 'off' 이면 brainBattle()을 부른다. 결과 모양은 퀴즈와 같음 {ok,fast,timeout,sec}
+ * → 하트 발사·반격·EXP 흐름은 그대로. 제한시간은 컴퓨터 세기(약하게/보통/강하게) 45/35/25초, 우정 기술은 +5초.
+ * 컴퓨터 차례는 화면에 '도전 중'을 보여 주고 AI_QUIZ_ACC 확률로 성공/실패(기존 퀴즈와 같은 공정성). */
+const BRAIN_KINDS=[{k:'memory',n:'🃏 메모리'},{k:'maze',n:'🌀 미로'},{k:'hidden',n:'🔍 숨은그림'},{k:'diff',n:'👀 틀린그림'}];
+const BRAIN_TIME=[45,35,25];
+const BG_DECOR=['🌳','🌲','🌼','🌷','🍄','🪨','🌻','🍀','🌸','🦋'];
+const BG={kind:'',lv:0,st:null};
+const brainLv=()=>B.mode==='ai'?Math.max(0,Math.min(2,SETUP.ai|0)):1;
+const brainName=k=>(BRAIN_KINDS.find(x=>x.k===k)||{n:k}).n;
+function brainBattle(a,k){
+  return new Promise(res=>{
+    const kind=SETUP.brain==='mix'?pick(BRAIN_KINDS).k:SETUP.brain,lv=brainLv(),lim=(BRAIN_TIME[lv]+(k===2?5:0))*1000;
+    Object.assign(BQ,{res,on:true,done:false,k,q:null,lim,ai:B.mode==='ai'&&a.side===1,lastSec:-1});
+    BQ.t0=Date.now();BQ.deadline=BQ.t0+lim;Object.assign(BG,{kind,lv,st:null});
+    const mvName=k===0?`💖 ${a.m.skill}`:k===1?'⚡💖 백만볼트':`🌟 ${a.m.ult}`;
+    const who=BQ.ai?'🤖 컴퓨터 차례':`${a.side===0?'🔵':'🔴'} ${esc(a.label)} 차례`;
+    const box=$('#bqBox');box.classList.add('bgwide');
+    box.innerHTML=`<div class="bqwho t${a.side}">${who}</div><div class="bqmv">${mvName} — ${brainName(kind)} 대결! 시간 안에 성공하면 하트 발사!</div>
+      <div class="tbar" id="bqTimer"></div><div id="bgHint" class="bghint"></div><div id="bgArea" class="bgarea"></div><div id="bqFeed"></div>`;
+    $('#bq').classList.remove('hidden');
+    if(BQ.ai){
+      $('#bgHint').textContent=`🤖 컴퓨터가 ${brainName(kind)}에 도전 중...`;
+      $('#bgArea').innerHTML=`<div class="bgai"><div class="bgaimon">${monSVG(a.m)}</div><div class="bqthink">생각하는 중... 🤔</div></div>`;
+      BQ.tm.push(setTimeout(()=>{if(BQ.on&&!BQ.done)bgFinish(Math.random()<(AI_QUIZ_ACC[SETUP.ai]??0.7),'ai');},rnd(2500,4500)));
+    }else({memory:bgMemory,maze:bgMaze,hidden:bgHidden,diff:bgDiff}[kind]||bgMemory)(a);
+    bgTick();BQ.iv=setInterval(bgTick,100);
+  });
+}
+function bgTick(){
+  if(!BQ.on||BQ.done)return;
+  const left=BQ.deadline-Date.now(),sec=setTimerUI($('#bqTimer'),left,BQ.lim);
+  if(sec!==BQ.lastSec){if(sec<=3&&sec>0&&!BQ.ai)SFX.tick();BQ.lastSec=sec;}
+  if(left<=0)bgFinish(false,'timeout');
+}
+function bgFinish(ok,why){
+  if(!BQ.on||BQ.done)return;
+  BQ.done=true;clearInterval(BQ.iv);BQ.iv=0;
+  const ms=Date.now()-BQ.t0,timeout=why==='timeout';
+  let fast=ok&&ms<=BQ.lim*BQ_FAST;if(BQ.ai&&fast)fast=Math.random()<AI_FAST_P;
+  if(timeout)setTimerUI($('#bqTimer'),0,BQ.lim);
+  $('#bqFeed').innerHTML=ok?(fast?'⚡ 빨리 성공! ✨ 번쩍 하트!':'⭕ 성공! 하트 발사!'):timeout?'시간 초과! ⏰ 다음엔 꼭 잡아 보자!':'❌ 아쉬워! 다음엔 꼭 해내자!';
+  if(ok)SFX.correct();else if(timeout)SFX.timeup();else SFX.wrong();
+  BQ.tm.push(setTimeout(()=>bqClose({ok,fast,timeout,sec:ms/1000}),ok?1000:1600));
+}
+const bgLive=()=>BQ.on&&!BQ.done&&!BQ.ai;
+
+/* 🃏 메모리: 4×2 / 4×3 / 4×4 */
+function bgMemory(){
+  const [c,r]=[[4,2],[4,3],[4,4]][BG.lv],n=c*r/2,mons=shuffle(MONS.slice()).slice(0,n);
+  const cards=shuffle([...mons,...mons]);
+  BG.st={cards,open:[],done:0,n,lock:false};
+  $('#bgHint').textContent=`같은 친구 ${n}쌍을 찾아요! (0/${n})`;
+  $('#bgArea').innerHTML=`<div class="bgmem" style="grid-template-columns:repeat(${c},1fr)">${cards.map((m,j)=>`<button class="bgcard" id="bgc${j}" onclick="bgFlip(${j})"><span class="bgback">❓</span><span class="bgface">${monSVG(m)}</span></button>`).join('')}</div>`;
+}
+function bgFlip(j){
+  const s=BG.st;if(!bgLive()||BG.kind!=='memory'||!s||s.lock)return;
+  const el=$('#bgc'+j);if(!el||el.classList.contains('up'))return;
+  el.classList.add('up');s.open.push(j);SFX.tap();
+  if(s.open.length<2)return;
+  const [x,y]=s.open;s.open=[];
+  if(s.cards[x].id===s.cards[y].id){
+    s.done++;$('#bgc'+x).classList.add('ok');$('#bgc'+y).classList.add('ok');SFX.correct();
+    $('#bgHint').textContent=`같은 친구 ${s.n}쌍을 찾아요! (${s.done}/${s.n}) ✨`;
+    if(s.done===s.n)bgFinish(true);
+  }else{s.lock=true;BQ.tm.push(setTimeout(()=>{$('#bgc'+x)?.classList.remove('up');$('#bgc'+y)?.classList.remove('up');s.lock=false;},650));}
+}
+
+/* 🌀 미로: 매 판 새로 만듦(깊이 우선 '완전 미로' = 길이 항상 하나) + BFS로 도착 가능 확인 */
+function mazeGen(N){
+  const w=[...Array(N)].map(()=>[...Array(N)].map(()=>({n:1,s:1,e:1,w:1}))),seen=[...Array(N)].map(()=>Array(N).fill(false));
+  const st=[[0,0]];seen[0][0]=true;
+  const D=[[0,-1,'n','s'],[0,1,'s','n'],[1,0,'e','w'],[-1,0,'w','e']];
+  while(st.length){
+    const [x,y]=st[st.length-1],nb=D.filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<N&&ny<N&&!seen[ny][nx];});
+    if(!nb.length){st.pop();continue;}
+    const [dx,dy,a,b]=pick(nb),nx=x+dx,ny=y+dy;w[y][x][a]=0;w[ny][nx][b]=0;seen[ny][nx]=true;st.push([nx,ny]);
+  }
+  return w;
+}
+function mazePath(w,N){ // BFS: (0,0) → (N-1,N-1) 칸 목록, 없으면 null
+  const prev=new Map(),q=[[0,0]],key=(x,y)=>y*N+x;prev.set(0,-1);
+  const D=[[0,-1,'n'],[0,1,'s'],[1,0,'e'],[-1,0,'w']];
+  while(q.length){const [x,y]=q.shift();if(x===N-1&&y===N-1)break;
+    for(const [dx,dy,d] of D){if(w[y][x][d])continue;const nx=x+dx,ny=y+dy,kk=key(nx,ny);if(nx<0||ny<0||nx>=N||ny>=N||prev.has(kk))continue;prev.set(kk,key(x,y));q.push([nx,ny]);}}
+  let k=key(N-1,N-1);if(!prev.has(k))return null;const path=[];while(k!==-1){path.unshift([k%N,Math.floor(k/N)]);k=prev.get(k);}return path;
+}
+function bgMaze(a){
+  const N=[5,6,7][BG.lv];let w,tries=0;do{w=mazeGen(N);tries++;}while(!mazePath(w,N)&&tries<20);
+  const goal=pick(MONS.filter(m=>m.id!==a.m.id));
+  BG.st={N,w,px:0,py:0,goal,me:a.m,sx:0,sy:0};
+  $('#bgHint').innerHTML=`${esc(a.m.name)}${josa(a.m.name,'을','를').slice(a.m.name.length)} 움직여 ${esc(goal.name)}에게 가요! (화살표·밀기·옆 칸 누르기)`;
+  let L='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=w[y][x];if(c.n)L+=`M${x} ${y}h1`;if(c.w)L+=`M${x} ${y}v1`;if(y===N-1&&c.s)L+=`M${x} ${y+1}h1`;if(x===N-1&&c.e)L+=`M${x+1} ${y}v1`;}
+  $('#bgArea').innerHTML=`<div class="bgmaze" id="bgMazeBox"><svg viewBox="-0.1 -0.1 ${N+0.2} ${N+0.2}" width="100%" height="100%"><rect x="0" y="0" width="${N}" height="${N}" rx=".2" fill="#f3fbff"/><rect x="${N-1}" y="${N-1}" width="1" height="1" fill="#fff2b3"/><path d="${L}" stroke="#7a5ab8" stroke-width=".12" stroke-linecap="round" fill="none"/></svg>
+    <div class="bgtok bggoal" style="left:${(N-1)/N*100}%;top:${(N-1)/N*100}%;width:${100/N}%;height:${100/N}%">${monSVG(goal)}</div>
+    <div class="bgtok bgme" id="bgMe" style="left:0;top:0;width:${100/N}%;height:${100/N}%">${monSVG(a.m)}</div></div>
+    <div class="bgpad"><button class="btn" onclick="bgMove(0,-1)">⬆️</button><div><button class="btn" onclick="bgMove(-1,0)">⬅️</button><button class="btn" onclick="bgMove(0,1)">⬇️</button><button class="btn" onclick="bgMove(1,0)">➡️</button></div></div>`;
+  const box=$('#bgMazeBox');
+  box.addEventListener('pointerdown',e=>{BG.st.sx=e.clientX;BG.st.sy=e.clientY;});
+  box.addEventListener('pointerup',e=>{const s=BG.st,dx=e.clientX-s.sx,dy=e.clientY-s.sy;
+    if(Math.hypot(dx,dy)>24){Math.abs(dx)>Math.abs(dy)?bgMove(Math.sign(dx),0):bgMove(0,Math.sign(dy));return;}
+    const r=box.getBoundingClientRect(),cx=Math.floor((e.clientX-r.left)/r.width*s.N),cy=Math.floor((e.clientY-r.top)/r.height*s.N);
+    if(Math.abs(cx-s.px)+Math.abs(cy-s.py)===1)bgMove(cx-s.px,cy-s.py);});
+}
+function bgMove(dx,dy){
+  const s=BG.st;if(!bgLive()||BG.kind!=='maze'||!s)return false;
+  const d=dx===1?'e':dx===-1?'w':dy===1?'s':'n';
+  if(s.w[s.py][s.px][d]){SFX.miss();const me=$('#bgMe');me&&anim(me,[{transform:'translate(0,0)'},{transform:`translate(${dx*6}px,${dy*6}px)`},{transform:'translate(0,0)'}],{duration:160});return false;}
+  s.px+=dx;s.py+=dy;const me=$('#bgMe');if(me){me.style.left=s.px/s.N*100+'%';me.style.top=s.py/s.N*100+'%';}SFX.tap();
+  if(s.px===s.N-1&&s.py===s.N-1){$('#bgHint').textContent=`🎉 ${s.goal.name}${josa(s.goal.name,'을','를').slice(s.goal.name.length)} 만났어요!`;bgFinish(true);}
+  return true;
+}
+
+/* 🔍 숨은그림찾기: 목표 3/4/5마리, 장식이 위를 살짝 가림(장식은 터치 통과) */
+function bgScatter(n,minD,pad){ // 서로 너무 겹치지 않는 위치(0~1)
+  const pts=[];let g=0;
+  while(pts.length<n&&g<4000){g++;const p=[pad+Math.random()*(1-2*pad),pad+Math.random()*(1-2*pad)];if(pts.every(q=>Math.hypot(q[0]-p[0],(q[1]-p[1])*0.65)>=minD))pts.push(p);}
+  while(pts.length<n)pts.push([pad+Math.random()*(1-2*pad),pad+Math.random()*(1-2*pad)]);
+  return pts;
+}
+function bgHidden(){
+  const nt=[3,4,5][BG.lv],nd=[7,10,13][BG.lv],ndec=[8,11,14][BG.lv];
+  const pool=shuffle(MONS.slice()),targets=pool.slice(0,nt),others=pool.slice(nt,nt+nd);
+  const items=shuffle([...targets.map(m=>({m,t:true})),...others.map(m=>({m,t:false}))]),pts=bgScatter(items.length,0.13,0.07);
+  items.forEach((it,i)=>{it.x=pts[i][0];it.y=pts[i][1];it.s=0.11+Math.random()*0.04;it.r=rnd(-25,25);it.found=false;});
+  BG.st={items,left:nt,nt};
+  const dec=[...Array(ndec)].map(()=>({e:pick(BG_DECOR),x:Math.random(),y:Math.random(),s:0.07+Math.random()*0.05}));
+  $('#bgHint').innerHTML=`이 친구들을 찾아 눌러요: <span id="bgTargets">${targets.map(m=>`<span class="bgtgt" id="bgt_${m.id}">${monSVG(m)}</span>`).join('')}</span>`;
+  $('#bgArea').innerHTML=`<div class="bgscene">${items.map((it,i)=>`<button class="bgitem" id="bgi${i}" style="left:${(it.x-it.s/2)*100}%;top:${(it.y-it.s*0.8)*100}%;width:${it.s*100}%;transform:rotate(${it.r}deg)" onclick="bgHid(${i})">${monSVG(it.m)}</button>`).join('')}${dec.map(d=>`<span class="bgdec" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s)*100}%;font-size:${d.s*100}cqw">${d.e}</span>`).join('')}</div>`;
+}
+function bgHid(i){
+  const s=BG.st;if(!bgLive()||BG.kind!=='hidden'||!s)return;
+  const it=s.items[i],el=$('#bgi'+i);if(!it||it.found)return;
+  if(!it.t){SFX.wrong();el&&anim(el,[{transform:`rotate(${it.r}deg) translateX(0)`},{transform:`rotate(${it.r}deg) translateX(-5px)`},{transform:`rotate(${it.r}deg) translateX(5px)`},{transform:`rotate(${it.r}deg) translateX(0)`}],{duration:220});return;}
+  it.found=true;s.left--;el.classList.add('found');$('#bgt_'+it.m.id)?.classList.add('got');SFX.correct();
+  if(s.left===0)bgFinish(true);
+}
+
+/* 👀 틀린그림찾기: 같은 그림 두 장, 오른쪽(아래)에 3/4/5군데 다름(사라짐·색·크기·위치·하나 더) */
+function bgDiff(){
+  const nd=[3,4,5][BG.lv],K=[10,12,14][BG.lv],nm=Math.round(K*0.45);
+  const mons=shuffle(MONS.slice()).slice(0,nm),pts=bgScatter(K+2,0.17,0.09);
+  const base=[...Array(K)].map((_,i)=>({x:pts[i][0],y:pts[i][1],s:0.13+Math.random()*0.04,m:i<nm?mons[i]:null,e:i<nm?null:pick(BG_DECOR)}));
+  const kinds=['gone','color','big','move','extra'],idx=shuffle([...Array(K).keys()]);
+  const diffs=[];
+  for(let j=0;j<nd;j++){const kind=kinds[j%kinds.length];
+    if(kind==='extra'){const p=pts[K+(diffs.filter(d=>d.kind==='extra').length%2)];diffs.push({kind,x:p[0],y:p[1],x2:p[0],y2:p[1],s:0.14,e:pick(BG_DECOR),found:false});}
+    else{const i=idx.pop(),b=base[i],d={kind,i,x:b.x,y:b.y,x2:b.x,y2:b.y,s:b.s,found:false};
+      if(kind==='move'){d.x2=Math.min(0.88,Math.max(0.12,b.x+(b.x>0.5?-0.12:0.12)));d.y2=b.y;}
+      diffs.push(d);}}
+  BG.st={base,diffs,left:nd,nd};
+  const itemHTML=(b,side)=>{const d=diffs.find(q=>q.i!==undefined&&base[q.i]===b),R=side==='R';
+    let x=b.x,y=b.y,s=b.s,st='';
+    if(R&&d){if(d.kind==='gone')return '';if(d.kind==='color')st='filter:hue-rotate(150deg) saturate(1.6);';if(d.kind==='big')s=b.s*1.55;if(d.kind==='move'){x=d.x2;y=d.y2;}}
+    return `<span class="bgdi" style="left:${(x-s/2)*100}%;top:${(y-s/2)*100}%;width:${s*100}%;height:${s*133}%;${st}">${b.m?monSVG(b.m):`<span class="bgemo">${b.e}</span>`}</span>`;};
+  const panel=side=>`<div class="bgpanel" id="bgp${side}" onpointerdown="bgDiffTap(event,'${side}')">${base.map(b=>itemHTML(b,side)).join('')}${side==='R'?diffs.filter(d=>d.kind==='extra').map(d=>`<span class="bgdi" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s/2)*100}%;width:${d.s*100}%;height:${d.s*133}%"><span class="bgemo">${d.e}</span></span>`).join(''):''}</div>`;
+  $('#bgHint').textContent=`두 그림에서 다른 곳 ${nd}군데를 찾아 눌러요! (0/${nd})`;
+  $('#bgArea').innerHTML=`<div class="bgpanels">${panel('L')}${panel('R')}</div>`;
+}
+function bgDiffAt(fx,fy,side){ // 화면 비율(0~1) 좌표로 다른 곳 찾기 (테스트에서도 사용)
+  const s=BG.st;if(!bgLive()||BG.kind!=='diff'||!s)return null;
+  let hit=null,bd=1e9;
+  for(const d of s.diffs){if(d.found)continue;const cs=side==='R'?[[d.x2,d.y2],[d.x,d.y]]:[[d.x,d.y],[d.x2,d.y2]];
+    for(const [x,y] of cs){const dist=Math.hypot(fx-x,(fy-y)*0.75);if(dist<=Math.max(0.09,d.s*0.7)&&dist<bd){bd=dist;hit=d;}}}
+  if(!hit){SFX.wrong();for(const p of ['L','R']){const pn=$('#bgp'+p);if(!pn)continue;const m=document.createElement('span');m.className='bgx';m.textContent='✖';m.style.left=fx*100+'%';m.style.top=fy*100+'%';pn.appendChild(m);setTimeout(()=>m.remove(),500);}return false;}
+  hit.found=true;s.left--;SFX.correct();
+  for(const [p,x,y] of [['L',hit.x,hit.y],['R',hit.x2,hit.y2]]){const pn=$('#bgp'+p);if(!pn)continue;const c=document.createElement('span');c.className='bgcirc';c.style.left=x*100+'%';c.style.top=y*100+'%';c.style.width=c.style.height=Math.max(0.16,hit.s*1.5)*100+'%';pn.appendChild(c);}
+  $('#bgHint').textContent=`두 그림에서 다른 곳 ${s.nd}군데를 찾아 눌러요! (${s.nd-s.left}/${s.nd}) ✨`;
+  if(s.left===0)bgFinish(true);
+  return true;
+}
+function bgDiffTap(e,side){const r=e.currentTarget.getBoundingClientRect();bgDiffAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,side);}
+
 function bqClose(result){ // 타이머·팝업 정리 + 기다리는 배틀 흐름 해제 (중복 호출 안전)
   clearInterval(BQ.iv);BQ.iv=0;BQ.tm.forEach(t=>clearTimeout(t));BQ.tm=[];
-  BQ.on=false;const el=$('#bq');if(el)el.classList.add('hidden');
+  BQ.on=false;const el=$('#bq');if(el)el.classList.add('hidden');const bx=$('#bqBox');if(bx)bx.classList.remove('bgwide');
   const r=BQ.res;BQ.res=null;if(r)r(result||{ok:false,fast:false,timeout:false,aborted:true});
 }
 function battleQuiz(a,k){
   bqClose();
+  if(SETUP.brain&&SETUP.brain!=='off')return brainBattle(a,k); // v6.3 두뇌 대결
   return new Promise(res=>{
     Object.assign(BQ,{res,on:true,done:false,k,q:makeQuiz(SETUP.quiz||'mix'),lim:BQ_TIME[k]*1000,ai:B.mode==='ai'&&a.side===1,lastSec:-1});
     BQ.t0=Date.now();BQ.deadline=BQ.t0+BQ.lim;
