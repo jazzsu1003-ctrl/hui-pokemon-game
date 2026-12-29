@@ -349,6 +349,7 @@ small{font-size:14px;opacity:.85}
 #swHud .sg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ad5,#ffd23b);transition:width .2s}
 #swMsg{position:absolute;left:8px;right:8px;top:58px;z-index:11;text-align:center;font-size:18px;font-weight:900;color:#7a2a8a;text-shadow:0 0 3px #fff,0 0 6px #fff,0 2px 0 #fff;pointer-events:none;transition:opacity .3s}
 .swm{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;z-index:5}
+.swbomb{filter:drop-shadow(0 0 6px #ff5a3a)}.swbomb .spark{animation:sparkb .25s infinite alternate}@keyframes sparkb{from{opacity:1}to{opacity:.35}}
 .swt{position:absolute;pointer-events:none;z-index:9;font-size:22px;line-height:1}
 .swc{position:absolute;pointer-events:none;z-index:14;font-size:30px;font-weight:900;color:#fff;text-shadow:0 0 6px #ff4fae,0 2px 0 #b0207a;white-space:nowrap}
 @media (min-width:700px){#swHud{font-size:21px}#swHud .sstar{width:56px;height:56px}#swMsg{font-size:22px}.swc{font-size:38px}}
@@ -453,7 +454,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v6.1'; // v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6.2'; // v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1591,8 +1592,12 @@ async function camCatchFx(o,reg,p){
  * 포켓몬·곤충이 아래에서 포물선으로 튀어 오름 → 손가락으로 휙 그으면 반짝이·하트 궤적으로 쏙 포획(점수).
  * 한 번에 여러 마리 = 콤보 보너스. 가시공에 닿으면 -10점(무서운 연출 없음). 놓친 친구는 벌점 없음.
  * 제한 시간 안에 목표 점수를 넘으면 이번 판 주인공(희귀·전설 우대)을 도감에 등록(registerCatch → 재포획 레벨업 그대로). */
-const SW_TARGET=[100,180,250],SW_TIME=45;
+const SW_TARGET=[300,500,800];
+let SW_TIME=45;                       // 판 길이(초)
+let SW_BOMB=[0.12,0.17,0.24];          // 💣 폭탄 확률: 쉬움 적게 → 초고속 자주
+const SW_SPEED=1.25,SW_RUSH=20,SW_RUSHX=1.35; // v6.2: 기본 속도 ×1.25, 마지막 20초는 ×1.35 더 빠르게
 const SW={on:false,raf:0,objs:[],score:0,target:100,t0:0,last:0,spawnT:0,star:null,down:false,px:0,py:0,combo:0,best:0,hud:0,trailT:0,cnt:0};
+const BOMB_SVG=`<svg viewBox="-7 -14 114 114" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="58" r="34" fill="#22232a" stroke="#000" stroke-width="3"/><ellipse cx="38" cy="45" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 38 45)"/><rect x="42" y="19" width="16" height="11" rx="3" fill="#5a5e6a" stroke="#000" stroke-width="2.5"/><path d="M50 19 Q54 8 64 8 Q70 8 72 4" fill="none" stroke="#a0722a" stroke-width="4" stroke-linecap="round"/><g class="spark"><circle cx="73" cy="4" r="7" fill="#ffde3b"/><circle cx="73" cy="4" r="3.5" fill="#ff3b2f"/><path d="M73 -6 L73 -1 M83 4 L78 4 M80 -3 L77 0 M66 -3 L69 0" stroke="#ff7a1a" stroke-width="2.5" stroke-linecap="round"/></g><text x="50" y="69" text-anchor="middle" font-size="22" font-weight="900" fill="#ff4040" font-family="Arial,sans-serif">!</text></svg>`;
 const SPIKE_SVG=(()=>{let s='';for(let i=0;i<12;i++){const a=i*Math.PI/6,b=a+Math.PI/12,c=a-Math.PI/12;s+=`<path d="M${50+30*Math.cos(c)} ${50+30*Math.sin(c)} L${50+46*Math.cos(a)} ${50+46*Math.sin(a)} L${50+30*Math.cos(b)} ${50+30*Math.sin(b)}Z"/>`;}
  return `<svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><g fill="#9aa3b5" stroke="#566074" stroke-width="3" stroke-linejoin="round">${s}<circle cx="50" cy="50" r="31"/></g><ellipse cx="41" cy="40" rx="8" ry="4" fill="#fff" opacity=".5"/><path d="M38 50 Q42 46 46 50 M54 50 Q58 46 62 50" fill="none" stroke="#2a2f3a" stroke-width="3" stroke-linecap="round"/><path d="M45 61 Q50 64 55 61" fill="none" stroke="#2a2f3a" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="36" cy="58" rx="4" ry="2.4" fill="#ff9ab8" opacity=".6"/><ellipse cx="64" cy="58" rx="4" ry="2.4" fill="#ff9ab8" opacity=".6"/></svg>`;})();
 function renderCamMode(){
@@ -1614,33 +1619,35 @@ function swReady(){
   const f=$('#swf');f.querySelectorAll('.swm,.swt,.swc').forEach(e=>e.remove());
   SW.star=swPickStar();SW.score=0;SW.combo=0;SW.best=0;SW.target=SW_TARGET[CAM.diff]||100;
   swHudDraw();$('#swGo').classList.remove('hidden');
-  swMsg(`이번 주인공은 ${SW.star.name}! 휙휙 그어서 ${SW.target}점을 모으면 잡을 수 있어!`);
+  swMsg(`이번 주인공은 ${SW.star.name}! ${SW.target}점을 모으면 잡을 수 있어! 💣 폭탄은 피해!`);
 }
 function swStart(){
   if(SW.on||CUR!=='camera'||CAM.mode!=='swipe')return;
   closeModal();
-  SW.on=true;SW.score=0;SW.combo=0;SW.best=0;SW.objs=[];SW.cnt=0;SW.t0=SW.last=performance.now();SW.spawnT=350;SW.hud=0;
+  SW.on=true;SW.rushed=false;SW.score=0;SW.combo=0;SW.best=0;SW.objs=[];SW.cnt=0;SW.t0=SW.last=performance.now();SW.spawnT=350;SW.hud=0;
   $('#swGo').classList.add('hidden');swHudDraw();SFX.tap();swMsg('휙! 손가락으로 그어서 잡아봐! ✨');
   cancelAnimationFrame(SW.raf);SW.raf=requestAnimationFrame(swLoop);
 }
 function swStop(){SW.on=false;cancelAnimationFrame(SW.raf);SW.down=false;SW.objs.forEach(o=>o.el.remove());SW.objs=[];}
 function swSpawn(){
-  const f=$('#swf'),W=f.clientWidth,H=f.clientHeight,k=DIFF[CAM.diff].sp/380;
-  const bomb=SW.cnt>2&&Math.random()<0.13,m=bomb?null:(Math.random()<0.2?SW.star:rollMon(CAM.diff));SW.cnt++;
+  const f=$('#swf'),W=f.clientWidth,H=f.clientHeight,k=DIFF[CAM.diff].sp/380*SW_SPEED;
+  const bomb=SW.cnt>2&&Math.random()<(SW_BOMB[CAM.diff]||0),m=bomb?null:(Math.random()<0.2?SW.star:rollMon(CAM.diff));SW.cnt++;
   const size=Math.round(Math.max(64,Math.min(W,H)*0.18)),g=1.16*H*k*k,h=H*(0.5+Math.random()*0.32);
   const x=rnd(Math.round(size*0.3),Math.max(Math.round(size*0.3),W-Math.round(size*1.3))),vy=-Math.sqrt(2*g*h),T=2*h/(-vy*0.5);
   const tx=rnd(Math.round(W*0.2),Math.round(W*0.8))-size/2,vx=(tx-x)/T;
-  const el=document.createElement('div');el.className='swm';el.style.width=el.style.height=size+'px';el.innerHTML=bomb?SPIKE_SVG:monSVG(m);f.appendChild(el);
+  const el=document.createElement('div');el.className='swm';el.style.width=el.style.height=size+'px';el.innerHTML=bomb?BOMB_SVG:monSVG(m);if(bomb)el.classList.add('swbomb');f.appendChild(el);
   const o={el,m,bomb,x,y:H+4,vx,vy,g,size,rot:0,vr:rnd(-60,60),hit:false};SW.objs.push(o);swPos(o);
 }
 function swPos(o){o.el.style.transform=`translate(${o.x}px,${o.y}px) rotate(${o.rot}deg)`;}
 function swLoop(now){
   if(!SW.on)return;
   if(CUR!=='camera'||CAM.mode!=='swipe'){swStop();return;}
-  const dt=Math.min(0.05,(now-SW.last)/1000);SW.last=now;
-  const H=$('#swf').clientHeight,k=DIFF[CAM.diff].sp/380;
+  const el=(now-SW.t0)/1000,rush=el>=SW_TIME-SW_RUSH,bx=rush?SW_RUSHX:1;
+  if(rush&&!SW.rushed){SW.rushed=true;swMsg('🔥 마지막 20초! 더 빨라져요!');}
+  const dt=Math.min(0.05,(now-SW.last)/1000)*bx;SW.last=now;
+  const H=$('#swf').clientHeight,k=DIFF[CAM.diff].sp/380*SW_SPEED;
   SW.spawnT-=dt*1000;
-  if(SW.spawnT<=0){swSpawn();if(Math.random()<0.25)swSpawn();SW.spawnT=rnd(650,1200)/Math.sqrt(k);}
+  if(SW.spawnT<=0){swSpawn();if(Math.random()<0.4+0.1*CAM.diff)swSpawn();if(Math.random()<0.12+0.08*CAM.diff)swSpawn();SW.spawnT=rnd(450,850)/Math.sqrt(k);}
   for(const o of SW.objs){if(o.hit)continue;o.vy+=o.g*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;swPos(o);if(o.vy>0&&o.y>H+10){o.gone=true;o.el.remove();}}
   SW.objs=SW.objs.filter(o=>!o.gone&&!o.done);
   if((SW.hud+=dt)>0.2){SW.hud=0;swHudDraw();}
@@ -1669,10 +1676,11 @@ function swFloat(x,y,txt,big){const e=document.createElement('div');e.className=
 function swBurst(x,y,chars,cnt,dist){const f=$('#swf');for(let i=0;i<cnt;i++){const e=document.createElement('div');e.className='fx';e.style.cssText=`left:${x-14}px;top:${y-14}px;width:28px;height:28px;font-size:24px`;e.textContent=pick(chars);f.appendChild(e);const a=Math.PI*2*i/cnt,dd=dist*(0.6+Math.random()*0.6);anim(e,[{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${Math.cos(a)*dd}px,${Math.sin(a)*dd}px) scale(1.1)`,opacity:0}],{duration:750,easing:'ease-out'}).then(()=>e.remove());}}
 function swHit(o){
   o.hit=true;const cx=o.x+o.size/2,cy=o.y+o.size/2;
-  if(o.bomb){
-    SW.score=Math.max(0,SW.score-10);SFX.miss();swFloat(cx,cy,'앗! 가시공 -10',false);swBurst(cx,cy,['💫','☁️'],6,40);
-    anim(o.el,[{transform:`translate(${o.x}px,${o.y}px) scale(1)`,opacity:1},{transform:`translate(${o.x}px,${o.y+40}px) scale(.6)`,opacity:0}],{duration:450}).then(()=>{o.el.remove();o.done=true;});
-    swHudDraw();return;
+  if(o.bomb){ // v6.2: 💣 건드리면 그 판은 바로 실패 (펑! 연기·별만, 무서운 연출 없음)
+    SFX.fail();swFloat(cx,cy,'펑!',true);swBurst(cx,cy,['💨','☁️','⭐','💫'],10,70);
+    o.el.innerHTML='<div style="font-size:'+Math.round(o.size*0.8)+'px;line-height:1;text-align:center">💨</div>';
+    anim(o.el,[{transform:`translate(${o.x}px,${o.y}px) scale(1)`,opacity:1},{transform:`translate(${o.x}px,${o.y}px) scale(1.8)`,opacity:0}],{duration:600}).then(()=>{o.el.remove();o.done=true;});
+    swEnd('bomb');return;
   }
   SW.combo++;const m=o.m;let pts=m.rar==='전설'?40:m.rar==='희귀'?20:10;if(m.id===SW.star.id)pts+=10;
   if(SW.combo>=2)pts+=(SW.combo-1)*5;
@@ -1691,10 +1699,12 @@ function swEnd(ok){
   swHudDraw();
   if(CUR!=='camera'||CAM.mode!=='swipe')return;
   const p=P(),m=SW.star;
-  if(ok){
+  if(ok===true){
     const reg=registerCatch(p,m.id);save();camHud();SFX.caught();if(m.rar==='전설')confetti();
     const L=lvl(p,m.id),first=reg.first,gx=reg.gx,s=calcStats(p,m.id,false);
     setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">${first?'🎉':'⭐'}</div><h2>휙! 포획 성공!</h2><div class="mbig${lgc(m)}">${monSVG(m)}</div><h2>${m.name} ${rarBadge(m)}</h2><div>${typeBadge(m)}</div><p style="font-size:19px">✨ ${SW.score}점 달성! (목표 ${SW.target}점${SW.best>=2?` · 최고 콤보 x${SW.best}`:''})<br>${first?`📖 도감에 ${josa(m.name,'이','가')} 등록됐어!`:gx&&gx.up?`같은 친구를 또 잡아서 <b>레벨 업! Lv.${L}</b>`:`같은 친구를 또 잡았어! <b>Lv.${L}</b>`}<br>❤️ HP ${s.hp} · 💖 하트힘 ${s.atk}</p><button class="big" onclick="closeModal();swReady()">✨ 한 판 더!</button><button class="btn y" onclick="closeModal();go('dex')">📖 도감 보기</button>`);},450);
+  }else if(ok==='bomb'){
+    setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">💨</div><h2>펑! 아깝다!</h2><div style="width:120px;height:120px;margin:0 auto">${BOMB_SVG}</div><p style="font-size:19px">폭탄을 건드렸어요! 😵<br>${SW.score}점 / 목표 ${SW.target}점<br>💣 폭탄은 피해서 그어야 해요. ${m.name}${josa(m.name,'이','가').slice(m.name.length)} 기다리고 있어!</p><button class="big" onclick="closeModal();swReady()">✨ 다시 도전!</button><button class="btn gray" onclick="closeModal()">닫기</button>`);},700);
   }else{
     SFX.timeup();
     setTimeout(()=>{if(CUR!=='camera')return;showModal(`<div class="res">⏰</div><h2>시간 끝!</h2><div class="mbig${lgc(m)}">${monSVG(m)}</div><p style="font-size:19px">${SW.score}점 / 목표 ${SW.target}점<br>아쉬워! ${m.name}${josa(m.name,'이','가').slice(m.name.length)} 다음 판을 기다리고 있어! 💪</p><button class="big" onclick="closeModal();swReady()">✨ 다시 하기!</button><button class="btn gray" onclick="closeModal()">닫기</button>`);},300);
