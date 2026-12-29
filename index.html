@@ -358,11 +358,22 @@ small{font-size:14px;opacity:.85}
 .bqbox.bgwide{max-width:760px}
 .bghint{font-size:18px;font-weight:900;color:#5a3a8a;margin:4px 0 6px}
 .bgarea{container-type:inline-size}
-.bgmem{display:grid;gap:6px;width:min(100%,520px);margin:0 auto}
-.bgcard{aspect-ratio:1;border:none;border-radius:14px;background:linear-gradient(160deg,#ffd6ec,#c9b6ff);padding:4px;cursor:pointer;box-shadow:0 3px 0 #b89ae0;display:flex;align-items:center;justify-content:center}
-.bgcard .bgback{font-size:34px}.bgcard .bgface{display:none;width:100%;height:100%}
-.bgcard.up{background:#fff}.bgcard.up .bgback{display:none}.bgcard.up .bgface{display:block}
-.bgcard.ok{box-shadow:0 0 0 4px #4fcf86;animation:pop .3s ease}
+.bgmem{display:grid;gap:9px;width:min(100%,520px);margin:0 auto;perspective:1000px}
+.bgcard{position:relative;aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bgcard .bgin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.bgcard.up .bgin{transform:rotateY(180deg)}
+.bgcard .bgback,.bgcard .bgface{position:absolute;inset:0;border-radius:14px;-webkit-backface-visibility:hidden;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+.bgcard .bgback{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.35) 0 18%,transparent 19%),repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 8px,transparent 8px 16px),linear-gradient(150deg,#7b6cf6,#5a3fd8 60%,#4a2fb8);border:3px solid #fff;box-shadow:0 4px 0 #3a2690,0 6px 12px rgba(60,30,140,.25)}
+.bgcard .bgback svg{width:44%;height:44%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.bgcard .bgface{transform:rotateY(180deg);background:linear-gradient(#fff,#f6f2ff);border:3px solid var(--rc,#c9b6ff);box-shadow:0 4px 0 #d8cff0;flex-direction:column;padding:6% 6% 3%}
+.bgcard .bgface .bgfi{flex:1;width:100%;min-height:0}
+.bgcard .bgface .bgfn{font-size:clamp(10px,2.6vw,14px);font-weight:900;color:#4a3a6a;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bgcard:not(.up):hover .bgin{transform:translateY(-3px)}
+.bgcard.ok .bgface{border-color:#4fcf86;box-shadow:0 0 0 3px #bdf2d2,0 4px 0 #3fb874}
+.bgcard.ok .bgface::after{content:'✓';position:absolute;top:4px;right:6px;width:22px;height:22px;border-radius:50%;background:#4fcf86;color:#fff;font-weight:900;font-size:14px;line-height:22px}
+.bgcard.ok{animation:pop .35s ease}
+.bgcard.no .bgface{animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:rotateY(180deg) translateX(0)}25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
 .bgmaze{position:relative;width:min(100%,420px);aspect-ratio:1;margin:0 auto;touch-action:none;user-select:none}
 .bgmaze svg{position:absolute;inset:0}
 .bgtok{position:absolute;padding:6%;box-sizing:border-box;transition:left .15s,top .15s;pointer-events:none}
@@ -370,8 +381,9 @@ small{font-size:14px;opacity:.85}
 .bgpad{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:6px}.bgpad .btn{font-size:26px;min-width:64px;margin:0 3px}
 .bgscene{position:relative;width:100%;aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:linear-gradient(#bfe8ff 0%,#e8f8ff 40%,#bdf0a8 41%,#8fdc7a 100%);container-type:inline-size}
 .bgitem{position:absolute;aspect-ratio:1;border:none;background:none;padding:0;cursor:pointer;z-index:2}
+.bgitem.tg{z-index:3}
 .bgitem.found{outline:4px solid #ff4fae;border-radius:50%;background:rgba(255,255,255,.55)}
-.bgdec{position:absolute;z-index:3;pointer-events:none;line-height:1}
+.bgdec{position:absolute;z-index:4;pointer-events:none;line-height:1}
 .bgtgt{display:inline-block;width:40px;height:40px;vertical-align:middle;margin:0 2px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .bgtgt.got{outline:3px solid #4fcf86;opacity:.5}
 .bgpanels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -510,7 +522,7 @@ small{font-size:14px;opacity:.85}
 
 <script>
 'use strict';
-const APP_VERSION='v6.5'; // v6.4: 휙! 포획 45/35/30초·10초 깜빡임·'시간 종료! 아깝다!' · 🔮 카드 합성(25%) + 합성 전용 디아루가·펄기아·레시라무 | v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
+const APP_VERSION='v6.5.1'; // v6.4: 휙! 포획 45/35/30초·10초 깜빡임·'시간 종료! 아깝다!' · 🔮 카드 합성(25%) + 합성 전용 디아루가·펄기아·레시라무 | v6.3: 1대1 배틀 🧩 두뇌 대결(메모리·미로·숨은그림·틀린그림, 시간 제한) | v6.2: 휙! 포획 목표 300/500/800 · 더 빠르고 많이 · 마지막 20초 가속 · 💣 폭탄 건드리면 실패 | v6.1: 사진기 화면에 ✨ 휙! 포획(스와이프) 모드 | v6: 포켓몬 42종 + 🐞 곤충 친구 12종 · 도감/고르기 전체·포켓몬·곤충 분류 탭 | v5: v5: 몬스터 더 빠르게 · 위인/수도는 노래 가사 퀴즈 · 산수는 한 자리 더하기·빼기만 | v4: 태블릿 반응형 + PWA · 💖 하트·꽃 배틀(비폭력 표현)
 /* ============ 기본 도구 ============ */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2769,6 +2781,7 @@ const BRAIN_TIME=[45,35,25];
 const BRAIN_XTRA={memory:0,maze:20,hidden:10,diff:10}; // v6.5: 매운맛 퍼즐 추가 시간(초)
 const MAZE_N=[7,9,11];
 const BG_DECOR2=['🌳','🌲','🌿','🌼','🌷','🍄','🪨','🌻','🍀','🌸','🌾','🪵'];
+const HID_BUG_T=0.25; // v6.5.1: 숨은그림 목표 중 곤충 비율(나머지는 포켓몬)
 const BG_COVER=['🌳','🌿','🪨','🌻','🌲','🍀'];
 const BG_PROPS=['🎀','🌸','⭐','💧','🍃','🔸'];
 const BG_DECOR=['🌳','🌲','🌼','🌷','🍄','🪨','🌻','🍀','🌸','🦋'];
@@ -2816,21 +2829,21 @@ const bgLive=()=>BQ.on&&!BQ.done&&!BQ.ai;
 function bgMemory(){
   const [c,r]=[[4,2],[4,3],[4,4]][BG.lv],n=c*r/2,mons=shuffle(CAN_SPAWN.slice()).slice(0,n);
   const cards=shuffle([...mons,...mons]);
-  BG.st={cards,open:[],done:0,n,lock:false};
+  BG.st={cards,open:[],done:0,n,lock:false,tries:0};
   $('#bgHint').textContent=`같은 친구 ${n}쌍을 찾아요! (0/${n})`;
-  $('#bgArea').innerHTML=`<div class="bgmem" style="grid-template-columns:repeat(${c},1fr)">${cards.map((m,j)=>`<button class="bgcard" id="bgc${j}" onclick="bgFlip(${j})"><span class="bgback">❓</span><span class="bgface">${monSVG(m)}</span></button>`).join('')}</div>`;
+  $('#bgArea').innerHTML=`<div class="bgmem" style="grid-template-columns:repeat(${c},1fr)">${cards.map((m,j)=>`<button class="bgcard" id="bgc${j}" onclick="bgFlip(${j})" style="--rc:${RAR[m.rar].c}"><span class="bgin"><span class="bgback">${BALL_SVG}</span><span class="bgface"><span class="bgfi">${monSVG(m)}</span><span class="bgfn">${esc(m.name)}</span></span></span></button>`).join('')}</div>`;
 }
 function bgFlip(j){
   const s=BG.st;if(!bgLive()||BG.kind!=='memory'||!s||s.lock)return;
   const el=$('#bgc'+j);if(!el||el.classList.contains('up'))return;
   el.classList.add('up');s.open.push(j);SFX.tap();
   if(s.open.length<2)return;
-  const [x,y]=s.open;s.open=[];
+  const [x,y]=s.open;s.open=[];s.tries++;
   if(s.cards[x].id===s.cards[y].id){
     s.done++;$('#bgc'+x).classList.add('ok');$('#bgc'+y).classList.add('ok');SFX.correct();
-    $('#bgHint').textContent=`같은 친구 ${s.n}쌍을 찾아요! (${s.done}/${s.n}) ✨`;
+    $('#bgHint').textContent=`같은 친구 ${s.n}쌍을 찾아요! (${s.done}/${s.n}) ✨ · 시도 ${s.tries}번`;
     if(s.done===s.n)bgFinish(true);
-  }else{s.lock=true;BQ.tm.push(setTimeout(()=>{$('#bgc'+x)?.classList.remove('up');$('#bgc'+y)?.classList.remove('up');s.lock=false;},650));}
+  }else{s.lock=true;BQ.tm.push(setTimeout(()=>{$('#bgc'+x)?.classList.add('no');$('#bgc'+y)?.classList.add('no');},420));BQ.tm.push(setTimeout(()=>{for(const q of [x,y]){const e=$('#bgc'+q);e?.classList.remove('up','no');}s.lock=false;},900));}
 }
 
 /* 🌀 미로: 매 판 새로 만듦(깊이 우선 '완전 미로' = 길이 항상 하나) + BFS로 도착 가능 확인 */
@@ -2885,20 +2898,28 @@ function bgScatter(n,minD,pad){ // 서로 너무 겹치지 않는 위치(0~1)
   while(pts.length<n)pts.push([pad+Math.random()*(1-2*pad),pad+Math.random()*(1-2*pad)]);
   return pts;
 }
-function bgHidden(){ // v6.5 매운맛: 목표 4/5/6 + 방해꾼 18/22/26 + 나무·덤불·바위·구름, 일부 목표는 작게·반쯤 가림·비슷한 색 위
+function bgHidden(){ // v6.5.1: 목표는 포켓몬 위주 · 항상 절반 이상 보이게(가림은 아래쪽 일부만) · 장면 밖으로 안 잘리게
   const lv=BG.lv,nt=[4,5,6][lv],nd=[18,22,26][lv],ndec=[16,20,24][lv],ntr=Math.min(nt,2+lv);
-  const pool=shuffle(CAN_SPAWN.slice()),targets=pool.slice(0,nt),others=pool.slice(nt,nt+nd);
+  const pokes=shuffle(CAN_SPAWN.filter(m=>kindOf(m)==='poke')),bugs=shuffle(CAN_SPAWN.filter(m=>kindOf(m)==='bug'));
+  const nb=Math.floor(nt*HID_BUG_T),targets=shuffle([...pokes.slice(0,nt-nb),...bugs.slice(0,nb)]);
+  const tset=new Set(targets.map(m=>m.id)),others=shuffle(CAN_SPAWN.filter(m=>!tset.has(m.id))).slice(0,nd);
   const items=shuffle([...targets.map((m,j)=>({m,t:true,trick:j<ntr?['small','cover','camo'][j%3]:''})),...others.map(m=>({m,t:false,trick:Math.random()<0.3?pick(['small','cover','camo']):''}))]);
-  const pts=bgScatter(items.length,0.085,0.05);
-  items.forEach((it,i)=>{it.x=pts[i][0];it.y=pts[i][1];it.s=it.trick==='small'?0.058+Math.random()*0.01:0.085+Math.random()*0.03;it.r=rnd(-30,30);it.fl=Math.random()<0.4;it.found=false;});
+  const pts=bgScatter(items.length,0.085,0.06);
+  items.forEach((it,i)=>{it.s=it.trick==='small'?0.062+Math.random()*0.01:0.085+Math.random()*0.025;
+    it.x=Math.min(0.97-it.s/2,Math.max(0.03+it.s/2,pts[i][0]));
+    it.y=Math.min(0.97-it.s*0.8,Math.max(0.03+it.s*0.8,0.06+pts[i][1]*0.88)); // 세로(장면 높이 비율) 안쪽에 쏙
+    it.r=rnd(-30,30);it.fl=Math.random()<0.4;it.found=false;});
   BG.st={items,left:nt,nt};
-  const dec=[...Array(ndec)].map(()=>({e:pick(BG_DECOR2),x:Math.random(),y:0.25+Math.random()*0.75,s:0.07+Math.random()*0.06}));
-  for(let c=0;c<3;c++)dec.push({e:'☁️',x:0.1+Math.random()*0.8,y:0.08+Math.random()*0.12,s:0.1+Math.random()*0.05});
-  items.forEach(it=>{if(it.trick==='cover')dec.push({e:pick(BG_COVER),x:it.x+(Math.random()<0.5?-1:1)*it.s*0.3,y:it.y+it.s*0.55,s:it.s*1.15});});
-  const spots=[...items.filter(it=>it.trick==='camo').map(it=>({x:it.x,y:it.y,s:it.s,c:it.m.color})),...[...Array([6,8,10][lv])].map(()=>({x:Math.random(),y:0.3+Math.random()*0.65,s:0.08+Math.random()*0.04,c:pick(CAN_SPAWN).color}))]; // 진짜 위장 + 아무도 없는 가짜 얼룩
+  // 장식 상자(장면 비율): 글자 크기 s(가로 비율) → 세로로 약 s*1.6*1.1
+  const box=d=>({l:d.x-d.s*0.55,r:d.x+d.s*0.55,t:d.y-d.s*1.6,b:d.y+d.s*0.15});
+  const hitT=(d,self)=>{const q=box(d);return items.some(it=>it.t&&it!==self&&it.x+it.s*0.25>q.l&&it.x-it.s*0.25<q.r&&it.y+it.s*0.5>q.t&&it.y-it.s*0.5<q.b);};
+  const dec=[];for(let g=0;dec.length<ndec&&g<600;g++){const d={e:pick(BG_DECOR2),x:Math.random(),y:0.3+Math.random()*0.7,s:0.065+Math.random()*0.05};if(!hitT(d))dec.push(d);}
+  for(let c=0;c<3;c++)dec.push({e:'☁️',x:0.1+Math.random()*0.8,y:0.09+Math.random()*0.08,s:0.09+Math.random()*0.04,sky:1});
+  items.forEach(it=>{if(it.trick==='cover'){const ds=it.s*0.85;for(const side of shuffle([-1,1])){const d={e:pick(BG_COVER),x:it.x+side*it.s*0.38,y:it.y-it.s*0.1+ds*1.6,s:ds,cov:1};if(!hitT(d,it)){dec.push(d);break;}}}}); // 다른 목표는 절대 안 덮음 // 아래 옆쪽 1/3~2/5만 가림
+  const spots=[...items.filter(it=>it.trick==='camo').map(it=>({x:it.x,y:it.y,s:it.s,c:it.m.color})),...[...Array([6,8,10][lv])].map(()=>({x:Math.random(),y:0.3+Math.random()*0.65,s:0.08+Math.random()*0.04,c:pick(CAN_SPAWN).color}))];
   const camo=spots.map(q=>`<span class="bgcamo" style="left:${(q.x-q.s*0.9)*100}%;top:${(q.y-q.s*1.3)*100}%;width:${q.s*180}%;background:radial-gradient(${q.c} 0 50%,transparent 72%)"></span>`).join('');
   $('#bgHint').innerHTML=`🔍 숨은 친구 ${nt}마리를 찾아 눌러요! <span id="bgTargets">${targets.map(m=>`<span class="bgtgt" id="bgt_${m.id}">${monSVG(m)}</span>`).join('')}</span>`;
-  $('#bgArea').innerHTML=`<div class="bgscene hot">${camo}${items.map((it,i)=>`<button class="bgitem" id="bgi${i}" style="left:${(it.x-it.s/2)*100}%;top:${(it.y-it.s*0.8)*100}%;width:${it.s*100}%;transform:rotate(${it.r}deg)${it.fl?' scaleX(-1)':''}" onclick="bgHid(${i})">${monSVG(it.m)}</button>`).join('')}${dec.map(d=>`<span class="bgdec" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s)*100}%;font-size:${d.s*100}cqw">${d.e}</span>`).join('')}</div>`;
+  $('#bgArea').innerHTML=`<div class="bgscene hot">${camo}${items.map((it,i)=>`<button class="bgitem${it.t?' tg':''}" id="bgi${i}" style="left:${(it.x-it.s/2)*100}%;top:${(it.y-it.s*0.8)*100}%;width:${it.s*100}%;transform:rotate(${it.r}deg)${it.fl?' scaleX(-1)':''}" onclick="bgHid(${i})">${monSVG(it.m)}</button>`).join('')}${dec.map(d=>`<span class="bgdec" style="left:${(d.x-d.s/2)*100}%;top:${(d.y-d.s*1.6)*100}%;font-size:${d.s*100}cqw">${d.e}</span>`).join('')}</div>`;
 }
 function bgHid(i){
   const s=BG.st;if(!bgLive()||BG.kind!=='hidden'||!s)return;
